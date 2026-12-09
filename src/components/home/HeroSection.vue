@@ -1,232 +1,598 @@
 <script setup>
-import { ref, computed, watch, onMounted, onBeforeUnmount } from 'vue'
+import { ref, nextTick, onMounted, onBeforeUnmount } from 'vue'
 import { RouterLink } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import AppIcon from '@/components/ui/AppIcon.vue'
-import HeroBackground from './HeroBackground.vue'
-import VanFan from './VanFan.vue'
-import { HERO_SLIDES, HERO_AUDIO_ON_FIRST_TOUCH } from '@/constants/site'
+import { HERO_SLIDES, HERO_AUDIO, HERO_AUDIO_ON_FIRST_TOUCH } from '@/constants/site'
 import van1 from '@/assets/images/vans/van-1.jpeg'
 import van2 from '@/assets/images/vans/van-2.jpeg'
 import van3 from '@/assets/images/vans/van-3.jpeg'
-import van4 from '@/assets/images/vans/van-4.jpeg'
 
 const { t } = useI18n()
-const images = [
-  [van1, '66% 50%'],
-  [van2, '66% 50%'],
-  [van3, '50% 50%'],
-  [van4, '50% 40%'],
-]
-const vans = computed(() =>
-  images.map(([src, pos], i) => ({
-    src,
-    pos,
-    title: t(`hero.slides.s${i + 1}.title`),
-    tag: t(`hero.slides.s${i + 1}.tag`),
-  })),
-)
+const SLIDE_MS = 5000
+const slides = HERO_SLIDES
+const thumbs = [
+  [van1, { objectPosition: '62% 50%' }],
+  [van2, {}],
+  [van3, {}],
+].map(([src, style], i) => ({ src, style, caption: t(`hero.pill${i + 1}`) }))
 
-// Respect reduced-motion and data-saver: keep the lightweight animated skyline instead of video.
-const canVideo =
-  !matchMedia('(prefers-reduced-motion: reduce)').matches && !navigator.connection?.saveData
-
-const total = HERO_SLIDES.length
-const index = ref(0) // background video
-const progress = ref(0) // 0..1 of the current video
-const playing = ref(true)
-const muted = ref(true) // browsers only allow sound after the first click or tap
-const hasVideo = ref(false)
+const root = ref(null)
+const i = ref(0)
+const paused = ref(false)
+const muted = ref(false)
+const inView = ref(true)
+const segEls = ref([])
+const videoEls = ref([])
+const audio = ref(null)
 const hasAudio = ref(false)
-const van = ref(0) // van photo shown in front
-const VAN_INTERVAL = 5000
-let vanTimer
-let touchedAudio = false
+let timer
+let start = 0
+let left = SLIDE_MS
+let observer
+let unlockBound = false
 
-const go = (n) => {
-  index.value = (n + total) % total
-  progress.value = 0
+const setSeg = (el, n) => {
+  if (el) segEls.value[n] = el
 }
-const segWidth = (i) =>
-  i < index.value ? '100%' : i === index.value ? `${progress.value * 100}%` : '0%'
-const toggleSound = () => {
-  touchedAudio = true
+const setVideo = (el, n) => {
+  if (el) videoEls.value[n] = el
+}
+const syncVideos = () => {
+  videoEls.value.forEach((v, n) => {
+    if (!v) return
+    if (n === i.value && !paused.value && !document.hidden) v.play().catch(() => {})
+    else v.pause()
+  })
+}
+const syncSound = () => {
+  const a = audio.value
+  if (!a) return
+  const shouldPlay = !muted.value && inView.value && !paused.value && !document.hidden
+  if (shouldPlay) {
+    const p = a.play()
+    if (p && typeof p.catch === 'function') p.catch(() => bindUnlock())
+  } else {
+    a.pause()
+  }
+}
+const unlock = () => {
+  if (muted.value || !inView.value) return
+  syncSound()
+  if (audio.value && !audio.value.paused) unbindUnlock()
+}
+const bindUnlock = () => {
+  if (unlockBound || !HERO_AUDIO_ON_FIRST_TOUCH) return
+  unlockBound = true
+  window.addEventListener('pointerdown', unlock, { passive: true })
+  window.addEventListener('keydown', unlock)
+  window.addEventListener('touchstart', unlock, { passive: true })
+}
+const unbindUnlock = () => {
+  if (!unlockBound) return
+  unlockBound = false
+  window.removeEventListener('pointerdown', unlock)
+  window.removeEventListener('keydown', unlock)
+  window.removeEventListener('touchstart', unlock)
+}
+const run = (ms = SLIDE_MS) => {
+  clearTimeout(timer)
+  start = Date.now()
+  left = ms
+  if (!paused.value) timer = setTimeout(() => go(i.value + 1), ms)
+}
+function go(n) {
+  i.value = (n + slides.length) % slides.length
+  const v = videoEls.value[i.value]
+  if (v) v.currentTime = 0
+  nextTick(() => {
+    const seg = segEls.value[i.value]
+    if (!seg) return
+    seg.classList.remove('cur', 'done')
+    void seg.offsetWidth
+    seg.classList.add('cur')
+  })
+  run(SLIDE_MS)
+  syncVideos()
+}
+function toggle() {
+  paused.value = !paused.value
+  if (paused.value) {
+    clearTimeout(timer)
+    left -= Date.now() - start
+  } else run(Math.max(left, 300))
+  syncVideos()
+  syncSound()
+}
+function toggleSound() {
   muted.value = !muted.value
+  syncSound()
 }
-
-function scheduleVan() {
-  clearTimeout(vanTimer)
-  if (playing.value)
-    vanTimer = setTimeout(() => (van.value = (van.value + 1) % images.length), VAN_INTERVAL)
+function onCanplay(n) {
+  if (n === i.value) syncVideos()
 }
-watch([van, playing], scheduleVan)
-
-function firstTouch(e) {
-  window.removeEventListener('pointerdown', firstTouch)
-  window.removeEventListener('keydown', firstTouch)
-  if (!touchedAudio && !e.target.closest?.('[data-hero-sound]')) muted.value = false
+function onError(n) {
+  if (n === i.value && slides.length > 1) go(n + 1)
+}
+function onEnded(n) {
+  if (n === i.value) go(n + 1)
+}
+const onVisibility = () => {
+  syncVideos()
+  syncSound()
 }
 onMounted(() => {
-  scheduleVan()
-  if (HERO_AUDIO_ON_FIRST_TOUCH) {
-    window.addEventListener('pointerdown', firstTouch)
-    window.addEventListener('keydown', firstTouch)
+  document.addEventListener('visibilitychange', onVisibility)
+  observer = new IntersectionObserver(
+    ([entry]) => {
+      inView.value = !!entry && entry.isIntersecting && entry.intersectionRatio >= 0.35
+      syncVideos()
+      syncSound()
+    },
+    { threshold: [0, 0.35, 0.6] },
+  )
+  if (root.value) observer.observe(root.value)
+  run()
+  syncVideos()
+  if (HERO_AUDIO) {
+    fetch(HERO_AUDIO, { method: 'HEAD' })
+      .then((r) => {
+        const type = (r.headers.get('content-type') || '').toLowerCase()
+        hasAudio.value =
+          r.ok && (type.startsWith('audio/') || /\.(mp3|m4a|aac|ogg|wav)$/i.test(HERO_AUDIO))
+        if (hasAudio.value)
+          nextTick(() => {
+            bindUnlock()
+            syncSound()
+          })
+      })
+      .catch(() => {})
   }
 })
 onBeforeUnmount(() => {
-  clearTimeout(vanTimer)
-  window.removeEventListener('pointerdown', firstTouch)
-  window.removeEventListener('keydown', firstTouch)
+  clearTimeout(timer)
+  document.removeEventListener('visibilitychange', onVisibility)
+  observer?.disconnect()
+  unbindUnlock()
 })
 </script>
 
 <template>
-  <section
-    id="home"
-    class="relative flex min-h-[min(92vh,800px)] items-center overflow-hidden pt-16 pb-36 text-white"
-  >
-    <HeroBackground
-      :enabled="canVideo"
-      :index="index"
-      :playing="playing"
-      :muted="muted"
-      @ready="hasVideo = true"
-      @audio-ready="hasAudio = true"
-      @blocked="muted = true"
-      @progress="progress = $event"
-      @next="go(index + 1)"
-    />
-    <div class="container-x relative z-10 grid items-center gap-8 lg:grid-cols-[1.05fr_.95fr]">
+  <section id="home" ref="root" class="hero-section">
+    <div class="hero-grid container-x">
       <div class="hero-copy">
-        <div class="mb-3.5 text-lg text-gold-light" dir="rtl" lang="ar">
-          {{ $t('brand.arabic') }}
-        </div>
-        <h1 class="mb-5 text-[clamp(38px,5.2vw,72px)] font-bold tracking-tight">
-          {{ $t('hero.h1') }}
-        </h1>
-        <ul class="mb-4 flex flex-wrap font-semibold">
-          <li v-for="n in 3" :key="n" class="border-gold px-4 first:ps-0 not-first:border-s-2">
-            {{ $t(`hero.pill${n}`) }}
-          </li>
-        </ul>
-        <p class="mb-7 max-w-[50ch] text-white/85">{{ $t('hero.lead') }}</p>
-        <div class="mb-7 flex flex-wrap gap-3.5">
-          <RouterLink :to="{ path: '/', hash: '#contact' }" class="btn btn-gold"
-          >{{ $t('hero.ctaPrimary') }} <AppIcon name="arrow" :size="18" class="flip-rtl"
-          /></RouterLink>
-          <RouterLink
-            :to="{ path: '/', hash: '#services' }"
-            class="btn border border-white/70 text-white hover:bg-white hover:text-night"
-          >{{ $t('hero.ctaSecondary') }}</RouterLink
-          >
-        </div>
-        <div v-if="hasVideo" class="flex items-center gap-3">
-          <button class="ctl" :aria-label="$t('hero.prev')" @click="go(index - 1)">
-            <AppIcon name="prev" :size="20" class="flip-rtl" />
-          </button>
-          <div class="flex max-w-[320px] flex-1 gap-2">
-            <button
-              v-for="(_, i) in total"
-              :key="i"
-              class="segbtn"
-              :aria-label="$t('hero.goTo', { n: i + 1 })"
-              @click="go(i)"
-            >
-              <i :style="{ width: segWidth(i) }" />
-            </button>
-          </div>
-          <button class="ctl" :aria-label="$t('hero.next')" @click="go(index + 1)">
-            <AppIcon name="next" :size="20" class="flip-rtl" />
-          </button>
-          <button
-            class="ctl"
-            :aria-label="playing ? $t('hero.pause') : $t('hero.play')"
-            @click="playing = !playing"
-          >
-            <AppIcon :name="playing ? 'pause' : 'play'" :size="18" />
-          </button>
-          <button
-            v-if="hasAudio"
-            class="ctl"
-            data-hero-sound
-            :aria-label="muted ? $t('hero.unmute') : $t('hero.mute')"
-            @click="toggleSound"
-          >
-            <AppIcon :name="muted ? 'mute' : 'volume'" :size="18" />
-          </button>
+        <div class="rule" aria-hidden="true" />
+        <h1>{{ $t('hero.h1') }}</h1>
+        <p class="lead">{{ $t('hero.lead') }}</p>
+                <div class="chips">
+                  <span v-for="n in 3" :key="n">{{ $t(`hero.pill${n}`) }}</span>
+                </div>
+        <div class="cta">
+          <RouterLink :to="{ path: '/', hash: '#contact' }" class="gold">
+            {{ $t('hero.ctaPrimary') }}
+            <AppIcon name="arrow" :size="18" class="flip-rtl" />
+          </RouterLink>
+          <RouterLink :to="{ path: '/', hash: '#services' }" class="ghost">
+            {{ $t('hero.ctaSecondary') }}
+          </RouterLink>
         </div>
       </div>
-      <VanFan v-model="van" :slides="vans" :brand="$t('brand.short')" />
+
+      <div class="media" :class="{ paused }" data-v="5">
+        <div class="frame">
+          <div
+            class="stage"
+            role="region"
+            aria-roledescription="carousel"
+            aria-label="Dubai skyline"
+          >
+            <video
+              v-for="(s, n) in slides"
+              :key="s.src"
+              :ref="(el) => setVideo(el, n)"
+              class="slide"
+              :class="{ on: n === i }"
+              :src="s.src"
+              :poster="s.poster"
+              :preload="n === i || n === (i + 1) % slides.length ? 'auto' : 'none'"
+              muted
+              playsinline
+              loop
+              :aria-label="$t('hero.goTo', { n: n + 1 })"
+              @canplay="onCanplay(n)"
+              @ended="onEnded(n)"
+              @error="onError(n)"
+            />
+            <audio
+              v-if="HERO_AUDIO && hasAudio"
+              ref="audio"
+              :src="HERO_AUDIO"
+              loop
+              preload="none"
+            />
+            <span class="badge">{{ $t('hero.badge') }}</span>
+            <div class="bar">
+              <div class="segs">
+                <button
+                  v-for="(_, n) in slides"
+                  :key="n"
+                  :ref="(el) => setSeg(el, n)"
+                  class="seg"
+                  :class="{ done: n < i, cur: n === i }"
+                  :aria-label="$t('hero.goTo', { n: n + 1 })"
+                  @click="go(n)"
+                >
+                  <i />
+                </button>
+              </div>
+              <div class="btns">
+                <button class="ctl" :aria-label="$t('hero.prev')" @click="go(i - 1)">
+                  <AppIcon name="prev" :size="16" class="flip-rtl" />
+                </button>
+                <button
+                  class="ctl"
+                  :aria-label="paused ? $t('hero.play') : $t('hero.pause')"
+                  @click="toggle"
+                >
+                  <AppIcon :name="paused ? 'play' : 'pause'" :size="16" />
+                </button>
+                <button class="ctl" :aria-label="$t('hero.next')" @click="go(i + 1)">
+                  <AppIcon name="next" :size="16" class="flip-rtl" />
+                </button>
+                <button
+                  class="ctl sound"
+                  :class="{ on: !muted }"
+                  :aria-label="muted ? $t('hero.unmute') : $t('hero.mute')"
+                  :aria-pressed="!muted"
+                  @click="toggleSound"
+                >
+                  <AppIcon :name="muted ? 'mute' : 'volume'" :size="16" />
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="vans">
+          <figure v-for="(v, n) in thumbs" :key="n" class="tv">
+            <img :src="v.src" :alt="v.caption" :style="v.style" />
+            <!--            <figcaption>{{ v.captidon }}</figcaption>-->
+          </figure>
+        </div>
+      </div>
     </div>
   </section>
 </template>
 
 <style scoped>
-.hero-copy > * {
-  animation: rise 0.9s both;
+.hero-grid {
+  display: grid;
+  max-width: 1258px;
+  padding-inline: 40px;
+  padding-block: 64px 56px;
+  grid-template-columns: 1fr 581px;
+  gap: 56px;
+  align-items: start;
 }
-.hero-copy > :nth-child(2) {
-  animation-delay: 0.1s;
+.rule {
+  width: 64px;
+  height: 4px;
+  margin-bottom: 26px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, var(--ink), var(--gold2));
 }
-.hero-copy > :nth-child(3) {
-  animation-delay: 0.2s;
+.hero-copy h1 {
+  margin: 0 0 28px;
+  font: 700 clamp(40px, 4.8vw, 60px) / 1.02 var(--font-display);
+  letter-spacing: -0.01em;
 }
-.hero-copy > :nth-child(4) {
-  animation-delay: 0.3s;
+.lead {
+  max-width: 30em;
+  margin: 0 0 28px;
+  color: var(--mut);
+  font-size: 18px;
+  line-height: 1.75;
 }
-.hero-copy > :nth-child(5) {
-  animation-delay: 0.4s;
+.chips {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 34px;
 }
-.hero-copy > :nth-child(6) {
-  animation-delay: 0.5s;
+.chips span {
+  padding: 9px 16px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--sf);
+  font-size: 14px;
+  font-weight: 500;
+}
+.cta {
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.cta a {
+  display: inline-block;
+  border-radius: 999px;
+  text-decoration: none;
+}
+.cta .gold {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 16px 28px;
+  color: #1b1405;
+  background: linear-gradient(135deg, var(--goldd), var(--gold2));
+  font-size: 17px;
+  font-weight: 600;
+  box-shadow: 0 12px 24px -10px rgba(184, 146, 58, 0.7);
+}
+.cta .ghost {
+  padding: 15px 26px;
+  border: 1.5px solid var(--ink);
+  color: var(--ink);
+  font-size: 17px;
+  font-weight: 600;
+}
+.media {
+  --r: 28px;
+  position: relative;
+  width: 100%;
+  container-type: inline-size;
+}
+.frame {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--r);
+  background: #cfe0f0;
+  aspect-ratio: 581/390;
+  box-shadow: 0 24px 48px -20px rgba(11, 31, 51, 0.35);
+}
+.media[data-v='5'] .frame {
+  aspect-ratio: 581/372;
+}
+.stage {
+  position: absolute;
+  inset: 0;
+}
+.slide {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 0.6s;
+}
+.slide.on {
+  opacity: 1;
+}
+.badge {
+  position: absolute;
+  z-index: 2;
+  top: 20px;
+  inset-inline-end: 20px;
+  display: flex;
+  height: 40px;
+  align-items: center;
+  padding: 0 16px;
+  border-radius: 999px;
+  background: var(--sf);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 600;
+  box-shadow: 0 6px 16px -6px rgba(11, 31, 51, 0.35);
+}
+.bar {
+  position: absolute;
+  z-index: 2;
+  left: 20px;
+  right: 20px;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 44px 20px 18px;
+  background: linear-gradient(to top, rgba(11, 31, 51, 0.62), transparent);
+}
+.segs {
+  display: flex;
+  flex: 1;
+  gap: 6px;
+}
+.seg {
+  position: relative;
+  flex: 1;
+  height: 4px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.4);
+  overflow: hidden;
+  cursor: pointer;
+}
+.seg i {
+  display: block;
+  width: 0;
+  height: 100%;
+  background: linear-gradient(90deg, var(--goldd), var(--gold2));
+}
+.seg.done i {
+  width: 100%;
+}
+.seg.cur i {
+  animation: fill 5s linear forwards;
+}
+.media.paused .seg.cur i {
+  animation-play-state: paused;
+}
+@keyframes fill {
+  to {
+    width: 100%;
+  }
+}
+.btns {
+  display: flex;
+  gap: 8px;
 }
 .ctl {
   display: grid;
+  width: 36px;
+  height: 36px;
   place-items: center;
-  width: 46px;
-  height: 46px;
-  border: 1px solid rgb(255 255 255 / 0.35);
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.55);
   border-radius: 50%;
-  background: rgb(255 255 255 / 0.1);
+  background: rgba(11, 31, 51, 0.4);
+  backdrop-filter: blur(6px);
   color: #fff;
-  backdrop-filter: blur(8px);
   cursor: pointer;
-  transition: 0.2s;
 }
 .ctl:hover {
-  background: var(--gold);
-  border-color: var(--gold);
+  background: rgba(11, 31, 51, 0.7);
+}
+.ctl.sound.on {
+  border-color: var(--gold2);
+  background: rgba(217, 176, 74, 0.85);
   color: var(--blk);
 }
-.segbtn {
-  position: relative;
-  flex: 1;
-  height: 22px;
-  padding: 0;
+.media[data-v='5'] .bar {
+  top: auto;
+  left: 32px;
+  right: auto;
+  bottom: calc(7.5cqw + 22px);
+  height: 38px;
+  gap: 14px;
+  padding: 0 6px 0 18px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 999px;
+  background: rgba(11, 31, 51, 0.3);
+  backdrop-filter: blur(4px);
+}
+.media[data-v='5'] .segs {
+  flex: none;
+  width: 110px;
+}
+.media[data-v='5'] .ctl {
+  width: 28px;
+  height: 28px;
   border: 0;
-  background: none;
-  cursor: pointer;
+  background: rgba(255, 255, 255, 0.16);
+  backdrop-filter: none;
 }
-.segbtn::before,
-.segbtn i {
-  content: '';
-  position: absolute;
-  inset-inline-start: 0;
-  top: 50%;
-  height: 3px;
-  margin-top: -1.5px;
-  border-radius: 3px;
+.media[data-v='5'] .ctl:hover {
+  background: rgba(255, 255, 255, 0.3);
 }
-.segbtn::before {
-  width: 100%;
-  background: rgb(255 255 255 / 0.35);
-}
-.segbtn i {
+.media[data-v='5'] .ctl.sound.on {
   background: var(--gold2);
-  transition: width 0.3s linear;
+  color: var(--blk);
 }
-.hero-copy h1,
-.hero-copy p {
-  text-shadow: 0 2px 22px rgb(0 0 0 / 0.45);
+.vans {
+  display: grid;
+  gap: 14px;
+}
+.tv {
+  margin: 0;
+  overflow: hidden;
+  border: 3px solid var(--sf);
+  border-radius: 18px;
+  background: var(--sf);
+  box-shadow:
+    0 10px 24px -12px rgba(11, 31, 51, 0.3),
+    0 0 0 1px var(--line);
+}
+.tv img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.tv figcaption {
+  display: none;
+}
+.media[data-v='5'] .vans {
+  position: relative;
+  z-index: 3;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin: -7.5% 0 26px;
+  padding: 0 32px;
+}
+.media[data-v='5'] .tv {
+  display: flex;
+  flex-direction: column;
+  border: 6px solid var(--sf);
+  border-radius: 10px;
+  aspect-ratio: 4/5;
+  box-shadow:
+    0 18px 30px -14px rgba(11, 31, 51, 0.5),
+    0 2px 6px rgba(11, 31, 51, 0.12);
+  transition: transform 0.25s;
+}
+.media[data-v='5'] .tv img {
+  flex: 1;
+  min-height: 0;
+  height: auto;
+  border-radius: 4px;
+}
+.media[data-v='5'] .tv figcaption {
+  display: block;
+  flex: none;
+  padding: 9px 0 5px;
+  color: var(--ink);
+  font-size: 12.5px;
+  font-weight: 600;
+  text-align: center;
+}
+.media[data-v='5'] .tv:nth-child(1) {
+  transform: rotate(-3deg);
+}
+.media[data-v='5'] .tv:nth-child(2) {
+  transform: rotate(1.5deg) translateY(10px);
+}
+.media[data-v='5'] .tv:nth-child(3) {
+  transform: rotate(-2deg);
+}
+.media[data-v='5'] .tv:hover {
+  transform: rotate(0) translateY(-6px);
+}
+@media (max-width: 1000px) {
+  .hero-grid {
+    grid-template-columns: 1fr;
+    gap: 40px;
+  }
+  .hero-copy h1 {
+    font-size: 48px;
+  }
+  .media {
+    max-width: 581px;
+  }
+}
+@media (max-width: 640px) {
+  .hero-grid {
+    padding-inline: 20px;
+  }
+  .hero-copy h1 {
+    font-size: 40px;
+  }
+  .media[data-v='5'] .vans {
+    gap: 8px;
+    padding: 0 16px;
+  }
+  .media[data-v='5'] .tv {
+    border-width: 4px;
+  }
+  .media[data-v='5'] .tv figcaption {
+    padding-top: 6px;
+    font-size: 10.5px;
+  }
+  .media[data-v='5'] .bar {
+    left: 16px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .slide {
+    transition: none;
+  }
 }
 </style>

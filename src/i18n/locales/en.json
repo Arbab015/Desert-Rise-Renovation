@@ -2,7 +2,8 @@
   "brand": {
     "short": "Desert Rise Renovation",
     "full": "Desert Rise Renovation Technical Services L.L.C",
-    "arabic": "ديزرت رايز رينوفيشن للخدمات الفنية ش.ذ.م.م"
+    "arabic": "Ø¯ÙŠØ²Ø±Øª Ø±Ø§ÙŠØ² Ø±ÙŠÙ†ÙˆÙÙŠØ´Ù† Ù„Ù„Ø®Ø¯Ù…Ø§Øª Ø§Ù„ÙÙ†ÙŠØ© Ø´.Ø°.Ù….Ù…",
+    "tagline": "Renovation & Technical Services"
   },
   "loader": {
     "welcome": "Welcome to Desert Rise"
@@ -13,25 +14,12 @@
     "services": "Services",
     "team": "Team",
     "process": "How we work",
+    "reviews": "Reviews",
     "contact": "Contact",
-    "book": "Book a visit",
+    "talk": "Let's talk",
     "menu": "Menu",
     "language": "Language",
     "theme": "Toggle light or dark mode"
-  },
-  "navServices": {
-    "renovation": {
-      "title": "Renovation",
-      "sub": "Villa, apartment, shops and offices"
-    },
-    "repairs": {
-      "title": "Repairs",
-      "sub": "AC, electrical, plumbing and painting"
-    },
-    "contracting": {
-      "title": "Contracting",
-      "sub": "Build, design and project management"
-    }
   },
   "hero": {
     "h1": "Renovation and repairs across Dubai, at your door fast",
@@ -41,6 +29,7 @@
     "lead": "Our fully equipped vans bring skilled technicians and a clear written quote to your villa, apartment, shop or office, 24 hours a day.",
     "ctaPrimary": "Book a site visit",
     "ctaSecondary": "Explore services",
+    "badge": "24/7 service",
     "prev": "Previous slide",
     "next": "Next slide",
     "pause": "Pause",
@@ -65,21 +54,7 @@
     },
     "mute": "Mute sound",
     "unmute": "Turn sound on",
-    "goTo": "Show video {n}"
-  },
-  "quote": {
-    "title": "What do you need fixed?",
-    "note": "Tell us the job: a written quote arrives before any work starts.",
-    "service": "Service",
-    "area": "Area in Dubai",
-    "areaPh": "e.g. Marina, Deira, JVC",
-    "date": "Preferred date",
-    "phone": "Phone number",
-    "urgent": "Urgent, same-day visit",
-    "submit": "Get my quote",
-    "anyDate": "any date",
-    "urgentNote": "urgent, same day",
-    "whatsapp": "Hello Desert Rise, I would like a quote. Service: {service}. Area: {area}. When: {when}. Phone: {phone}."
+    "goTo": "Go to slide {n}"
   },
   "expect": {
     "eyebrow": "Why Desert Rise",
@@ -114,12 +89,9 @@
   },
   "services": {
     "heading": "Our services",
-    "lead": "Choose a category. We handle everything from the first visit to the final touch-up.",
+    "lead": "From villas and apartments to AC and plumbing, we handle everything from the first visit to the final touch-up.",
     "tabs": {
-      "all": "All services",
-      "renovation": "Renovation",
-      "repairs": "Repairs",
-      "contracting": "Contracting"
+      "all": "All services"
     },
     "quote": "Get a quote",
     "loadMore": "Load more services",
@@ -129,92 +101,211 @@
     "items": {
       "villa": {
         "name": "Villa",
-        "desc": "Full makeovers, facelifts and extensions for villas of every size."
+        "desc": "Full makeovers, facelifts and extensions for villas of every size.",
+        "detailLead": "Complete villa renovation and extension services tailored to Dubai lifestyles.",
+        "detailBody": "From structural upgrades to luxury finishes, we transform villas into elegant, functional homes. Our team manages design, permits, execution, and handover with care.",
+        "inc1": "Full interior & exterior renovation",
+        "inc2": "Structural changes and extensions",
+        "inc3": "Premium materials and finishes",
+        "inc4": "Dedicated project management",
+        "detailMore1": "Every villa is different, so we begin with a detailed site visit and a clear plan for the rooms, finishes, and services that need attention. From there, our team coordinates trades, materials, and inspections so the work stays organized from start to finish.",
+        "detailMore2": "Whether it is a single room or a complete villa renovation, we treat every project with the same care for detail. The result is a home that feels more spacious, more comfortable, and better suited to the way you live."
       },
       "apartment": {
         "name": "Apartment",
-        "desc": "Smart upgrades that make every square metre work harder."
+        "desc": "Smart upgrades that make every square metre work harder.",
+        "detailLead": "Smart apartment renovations that maximize space, comfort, and value.",
+        "detailBody": "We refresh layouts, finishes, lighting, and storage to make every square metre work harder. Ideal for owners, tenants, and investors seeking a modern upgrade.",
+        "inc1": "Space-saving layout upgrades",
+        "inc2": "Kitchen and bathroom remodeling",
+        "inc3": "Flooring, paint, and lighting",
+        "inc4": "Clean, on-time delivery",
+        "detailMore1": "We look for smart ways to improve storage, light, and flow without wasting valuable floor area. Our team can update kitchens, bathrooms, flooring, paint, and lighting as one coordinated package.",
+        "detailMore2": "Whether it is a quick refresh or a full apartment remodel, we keep the process simple and the finish clean. You get a modern space that feels larger, brighter, and easier to maintain."
       },
       "shops": {
         "name": "Shops",
-        "desc": "Retail fit-outs designed to bring customers in and keep them."
+        "desc": "Retail fit-outs designed to bring customers in and keep them.",
+        "detailLead": "Retail fit-outs designed to attract customers and boost your brand.",
+        "detailBody": "We create practical, eye-catching shop interiors with smart lighting, durable materials, and efficient layouts that support daily operations and sales.",
+        "inc1": "Custom retail fit-out design",
+        "inc2": "Display, shelving, and counters",
+        "inc3": "Lighting and signage support",
+        "inc4": "Fast turnaround for openings",
+        "detailMore1": "From the first sketch to the final fitting, we design retail spaces that guide customers naturally through your store. We plan display units, counters, lighting, and finishes around your brand and stock.",
+        "detailMore2": "Whether it is a small boutique or a complete shop fit-out, our team works to tight opening deadlines without cutting corners. The result is a welcoming commercial space that supports daily sales."
       },
       "offices": {
         "name": "Offices",
-        "desc": "Practical, modern workspaces built around your team."
+        "desc": "Practical, modern workspaces built around your team.",
+        "detailLead": "Modern office fit-outs built for productivity, comfort, and professionalism.",
+        "detailBody": "From partitions to meeting rooms, we deliver workspaces that reflect your brand and support your team with efficient layouts and quality finishes.",
+        "inc1": "Office partitions and layouts",
+        "inc2": "Meeting rooms and workstations",
+        "inc3": "Electrical and data cabling",
+        "inc4": "Professional, durable finishes",
+        "detailMore1": "We plan workstations, meeting rooms, storage, and quiet zones so your team can work comfortably and efficiently. Electrical, data, lighting, and finishing details are coordinated as part of one complete fit-out.",
+        "detailMore2": "Whether it is one floor or a full office, we keep disruption low and communication clear. You get a professional workspace that reflects your brand and supports the way your team works."
       },
       "kitchen": {
         "name": "Kitchen",
-        "desc": "Cabinets, counters and layouts that work as well as they look."
+        "desc": "Cabinets, counters and layouts that work as well as they look.",
+        "detailLead": "Custom kitchen renovations blending style, storage, and daily functionality.",
+        "detailBody": "We design and install cabinets, countertops, backsplashes, and lighting that make cooking enjoyable and your kitchen a standout space in your home.",
+        "inc1": "Custom cabinets and storage",
+        "inc2": "Countertops and backsplash",
+        "inc3": "Plumbing and electrical upgrades",
+        "inc4": "Modern, easy-clean finishes",
+        "detailMore1": "We start with the way you cook and the storage you need, then shape the layout around daily use. Cabinets, countertops, backsplashes, plumbing, electrical points, and lighting are planned together.",
+        "detailMore2": "Whether it is a compact kitchen or a full open-plan upgrade, we build for durability and easy cleaning. The finished space is practical, modern, and ready for everyday family life."
       },
       "bathroom": {
         "name": "Bathroom",
-        "desc": "Tiling, fittings and waterproofing done to last."
+        "desc": "Tiling, fittings and waterproofing done to last.",
+        "detailLead": "Bathroom renovations with waterproofing, elegant fittings, and lasting quality.",
+        "detailBody": "We handle tiling, sanitary ware, plumbing, and ventilation to create clean, comfortable bathrooms that look premium and perform reliably every day.",
+        "inc1": "Waterproofing and tiling",
+        "inc2": "Sanitary ware installation",
+        "inc3": "Plumbing and drainage fixes",
+        "inc4": "Modern fixtures and lighting",
+        "detailMore1": "A good bathroom starts below the surface. We take care of waterproofing, drainage, plumbing, and ventilation before we focus on tiles, sanitary ware, and the finishing details.",
+        "detailMore2": "Whether it is a small powder room or a full master bathroom, we aim for a clean, calm, and long-lasting result. Every fitting is chosen and installed for reliable daily use."
       },
       "ac": {
         "name": "AC repair",
-        "desc": "Servicing, repair and installation to keep you cool."
+        "desc": "Servicing, repair and installation to keep you cool.",
+        "detailLead": "Fast, reliable AC repair and maintenance to keep your space cool in Dubai.",
+        "detailBody": "Our technicians diagnose faults, clean systems, fix leaks, and install units efficiently. We help improve cooling performance and reduce energy waste.",
+        "inc1": "AC diagnosis and repair",
+        "inc2": "Gas refill and leak fixing",
+        "inc3": "Duct and filter cleaning",
+        "inc4": "New unit installation",
+        "detailMore1": "Our technicians check the full system, not just the visible fault. We inspect filters, coils, gas pressure, drains, and electrical connections before recommending the right repair or service.",
+        "detailMore2": "Whether it is a single split unit or a central cooling system, we work neatly and explain the issue in simple terms. You get better cooling, cleaner air, and lower energy waste."
       },
       "electrical": {
         "name": "Electrical",
-        "desc": "Wiring, lighting and fault finding by certified technicians."
+        "desc": "Wiring, lighting and fault finding by certified technicians.",
+        "detailLead": "Safe, certified electrical services for homes, offices, and commercial spaces.",
+        "detailBody": "From fault finding to full rewiring, we deliver reliable electrical work that meets safety standards. Our team handles installations, upgrades, and urgent repairs.",
+        "inc1": "Wiring and rewiring",
+        "inc2": "Lighting installation",
+        "inc3": "Fault finding and repairs",
+        "inc4": "Safety inspections and upgrades",
+        "detailMore1": "Safety comes first. We inspect circuits, connections, and load requirements before carrying out installation, repair, or rewiring work, and we test everything before handover.",
+        "detailMore2": "Whether it is a small fault or a complete electrical upgrade, our team keeps the work tidy and compliant. You get reliable power, better lighting, and greater peace of mind."
       },
       "plumbing": {
         "name": "Plumbing",
-        "desc": "Leaks, pipes and fittings fixed properly the first time."
+        "desc": "Leaks, pipes and fittings fixed properly the first time.",
+        "detailLead": "Professional plumbing repairs and installations done right the first time.",
+        "detailBody": "We fix leaks, blockages, broken fixtures, and pipe issues quickly and cleanly. Our plumbers ensure reliable water flow and long-lasting solutions.",
+        "inc1": "Leak detection and repair",
+        "inc2": "Drain and blockage clearing",
+        "inc3": "Fixture and pipe replacement",
+        "inc4": "Water heater and pump work",
+        "detailMore1": "We trace the source of the problem before opening walls or replacing parts. Our plumbers handle leaks, blocked drains, weak water pressure, fixture replacement, and water heater issues.",
+        "detailMore2": "Whether it is an emergency repair or a planned installation, we work cleanly and test every connection. The goal is a stable water system that stays reliable after we leave."
       },
       "bedroom": {
         "name": "Bedroom",
-        "desc": "Wardrobes, flooring and lighting for a calm retreat."
+        "desc": "Wardrobes, flooring and lighting for a calm retreat.",
+        "detailLead": "Bedroom renovations that create a calm, comfortable, and stylish retreat.",
+        "detailBody": "We upgrade wardrobes, flooring, lighting, and finishes to match your taste. Every detail is planned to improve comfort, storage, and ambience.",
+        "inc1": "Custom wardrobes and storage",
+        "inc2": "Flooring and paint finishes",
+        "inc3": "Lighting and ceiling work",
+        "inc4": "Comfort-focused design",
+        "detailMore1": "We design around rest and storage. Wardrobes, flooring, paint, ceiling details, and lighting are selected together to create a calm room that works from morning to night.",
+        "detailMore2": "Whether it is a guest room or a full master suite, we keep the finish warm and practical. You get more storage, better light, and a space that feels genuinely relaxing."
       },
       "living": {
         "name": "Living room",
-        "desc": "Ceilings, walls and floors that make a great first impression."
+        "desc": "Ceilings, walls and floors that make a great first impression.",
+        "detailLead": "Living room upgrades that make a strong first impression.",
+        "detailBody": "We transform ceilings, walls, flooring, and lighting into a welcoming space for family and guests. Our designs balance elegance, comfort, and practicality.",
+        "inc1": "Feature walls and ceilings",
+        "inc2": "Flooring and paint upgrades",
+        "inc3": "Lighting and TV units",
+        "inc4": "Elegant, durable finishes",
+        "detailMore1": "The living room is where family and guests gather, so we balance visual impact with everyday comfort. Feature walls, ceilings, flooring, lighting, and TV units are planned as one complete look.",
+        "detailMore2": "Whether it is a subtle refresh or a full transformation, we focus on clean lines and durable finishes. The result is a welcoming space that makes a strong first impression."
+      },
+      "landscaping": {
+        "name": "Landscaping",
+        "desc": "Gardens, lawns and outdoor spaces designed to flourish all year.",
+        "detailLead": "Landscaping services that bring life and beauty to your outdoor spaces.",
+        "detailBody": "We design and maintain gardens, lawns, planters, and outdoor features suited to Dubai?s climate. Enjoy a fresh, inviting exterior all year round.",
+        "inc1": "Garden design and planting",
+        "inc2": "Lawn and irrigation setup",
+        "inc3": "Outdoor lighting and features",
+        "inc4": "Regular maintenance plans",
+        "detailMore1": "We design outdoor areas around shade, drainage, planting, and easy maintenance. Lawns, planters, irrigation, paths, and lighting are selected to suit local climate and daily use.",
+        "detailMore2": "Whether it is a small garden or a full outdoor makeover, we build spaces that stay green and inviting. You get a fresh exterior that adds value and enjoyment all year round."
       },
       "handyman": {
         "name": "Handyman",
-        "desc": "Small jobs around the home, done properly and on time."
+        "desc": "Small jobs around the home, done properly and on time.",
+        "detailLead": "Reliable handyman services for all the small jobs around your property.",
+        "detailBody": "From fixing fittings to minor repairs, our skilled team handles tasks quickly and neatly. One call gets your to-do list done professionally.",
+        "inc1": "Furniture and fixture fixes",
+        "inc2": "Minor repairs and installations",
+        "inc3": "Door, shelf, and curtain work",
+        "inc4": "Quick, tidy service",
+        "detailMore1": "Our team handles the small jobs that often get delayed: loose fittings, damaged fixtures, door adjustments, shelf installation, curtain rods, and minor repairs.",
+        "detailMore2": "Whether it is one task or a full to-do list, we arrive prepared and finish neatly. You save time and get dependable results without hiring several different people."
       },
       "painting": {
         "name": "Premium painting",
-        "desc": "Clean, long-lasting finishes for interiors and exteriors."
+        "desc": "Clean, long-lasting finishes for interiors and exteriors.",
+        "detailLead": "Premium painting services for clean, smooth, and long-lasting finishes.",
+        "detailBody": "We prepare surfaces properly, use quality paints, and deliver crisp results for interiors and exteriors. A fresh coat that protects and elevates your space.",
+        "inc1": "Interior and exterior painting",
+        "inc2": "Surface preparation and repair",
+        "inc3": "Premium paint materials",
+        "inc4": "Clean, detailed finishing",
+        "detailMore1": "A lasting finish starts with proper preparation. We clean, sand, fill, and prime surfaces before applying chosen coatings with careful edge work and even coverage.",
+        "detailMore2": "Whether it is one room or a full exterior, we protect furniture and floors and leave the site clean. You get crisp lines, rich colour, and a finish that lasts."
       },
       "carpentry": {
         "name": "Carpentry",
-        "desc": "Custom woodwork, doors and repairs by skilled carpenters."
-      },
-      "tiling": {
-        "name": "Floor tiling",
-        "desc": "Precise tiling for any floor, indoors or outdoors."
+        "desc": "Custom woodwork, doors and repairs by skilled carpenters.",
+        "detailLead": "Custom carpentry work crafted with precision and quality materials.",
+        "detailBody": "Our carpenters build and repair doors, cabinets, shelves, and wood features tailored to your space. Functional craftsmanship that adds warmth and value.",
+        "inc1": "Custom cabinets and shelves",
+        "inc2": "Door installation and repair",
+        "inc3": "Wood repairs and finishing",
+        "inc4": "Made-to-measure solutions",
+        "detailMore1": "Our carpenters take accurate measurements and build to fit the space, not just the drawing. Doors, cabinets, shelves, panels, and repair work are finished with clean joints and careful detailing.",
+        "detailMore2": "Whether it is a single custom piece or a full woodwork package, we combine practical storage with warm, natural character. The result is work that looks good and lasts for years."
       },
       "pool": {
         "name": "Swimming pool",
-        "desc": "Repair, tiling and maintenance for private pools."
-      },
-      "construction": {
-        "name": "General construction",
-        "desc": "Structures built from foundation to roof."
-      },
-      "virtual": {
-        "name": "Virtual design and build",
-        "desc": "See your project in 3D before work starts."
-      },
-      "maintenance": {
-        "name": "Property maintenance",
-        "desc": "Regular upkeep that protects the value of your property."
-      },
-      "preconstruction": {
-        "name": "Preconstruction",
-        "desc": "Planning, approvals and budgeting before the first brick."
-      },
-      "pm": {
-        "name": "Project management",
-        "desc": "Your project delivered on time and on budget."
-      },
-      "designbuild": {
-        "name": "Design build",
-        "desc": "Design and construction handled by one accountable team."
+        "desc": "Repair, tiling and maintenance for private pools.",
+        "detailLead": "Swimming pool repair, tiling, and maintenance for private properties.",
+        "detailBody": "We keep your pool safe, clean, and beautiful with expert repairs, retiling, leak fixes, and routine maintenance tailored to Dubai conditions.",
+        "inc1": "Pool tiling and repairs",
+        "inc2": "Leak detection and fixing",
+        "inc3": "Pump and filter maintenance",
+        "inc4": "Cleaning and upkeep plans",
+        "detailMore1": "We check the full pool system: tiles, grout, leak points, pump, filter, and circulation. Repairs and maintenance are planned around safe water and efficient operation.",
+        "detailMore2": "Whether it is a routine clean or a full retiling project, we work carefully and keep the area tidy. You get a pool that looks inviting and stays easier to maintain."
       }
+    },
+    "visit": "Visit Service",
+    "getQuote": "Get a free quote",
+    "detail": {
+      "about": "About this service",
+      "includes": "What's included",
+      "ctaTitle": "Ready to get started?",
+      "ctaDesc": "Contact our team for a free consultation and quote.",
+      "other": "All other services",
+      "notFound": "Service not found",
+      "moreTitle": "More about this service",
+      "workTitle": "How we work",
+      "promiseTitle": "Our promise",
+      "promise": "Whether it is a single room or a complete renovation, we treat every project with the same care for detail. One team handles planning, workmanship, and finishing so your project stays on track.",
+      "preview": "Preview image"
     }
   },
   "team": {
@@ -251,24 +342,50 @@
       }
     }
   },
+  "reviews": {
+    "eyebrow": "Client reviews",
+    "heading": "What our clients say",
+    "lead": "Real feedback from property and holiday-home partners across Dubai.",
+    "verified": "Verified client",
+    "readMore": "Read more",
+    "readLess": "Show less",
+    "items": {
+      "r1": {
+        "name": "Birchfort",
+        "role": "Holiday Homes Company",
+        "text": "As a holiday homes company, having a reliable technical services company to call is incredibly important to us, especially when we have guests staying at our properties and issues need to be resolved urgently. Desert Rise Technical Services has never let us down.\n\nWe've worked with them on everything from AC repairs and plumbing to painting, tiling, lighting and electrical works. The quality of their work is exceptional, their prices are very reasonable, and they're always mindful of our timelines.\n\nMr. Khalid and Mr. Ahmed are genuinely wonderful people to work with. As great as their technical services are, their customer service deserves just as much appreciation. They make you feel cared for, understand the urgency of your problems and go above and beyond to find solutions. Even when something doesn't go as planned, they take responsibility and make sure it's put right.\n\nIn our industry, where guest satisfaction is everything, having people we can trust and depend on makes a world of difference. Desert Rise has consistently delivered on its commitments and earned our trust through the quality of its work and professionalism. Easily one of the best technical services companies we've worked with in Dubai. Highly recommended."
+      },
+      "r2": {
+        "name": "Next Nest Properties",
+        "role": "Real Estate & Property Management",
+        "text": "We have been working with Desert Rise Renovation Services L.L.C for our maintenance and renovation projects, and our experience has been excellent.\n\nTheir team is professional, punctual, and very skilled. From villa maintenance to complete renovation work, they have always delivered high-quality results on time and within budget.\n\nWhat we appreciate the most is their clear communication, honest pricing, and attention to detail. They truly understand the standards required for premium properties.\n\nWe highly recommend Desert Rise Renovation Services L.L.C to anyone looking for reliable maintenance and renovation services in Dubai. We look forward to continuing our partnership with them."
+      },
+      "r3": {
+        "name": "MTM Properties L.L.C",
+        "role": "Real Estate Company",
+        "text": "We trust Desert Rise Renovation Services L.L.C for all our property maintenance work, and they have never disappointed us.\n\nA special thanks to Mr. Khalid Mehmood and Mr. Ahmed Liaqat for their outstanding support. They are always available, respond quickly, and make sure every maintenance job is completed properly and on time.\n\nWhether it is AC servicing, plumbing, electrical work, painting, or general villa maintenance, their team fixes the issue properly the first time.\n\nFor a real estate company like ours, quick response and quality work are very important for our tenants and landlords, and Desert Rise always delivers both. We highly recommend Desert Rise Renovation Services L.L.C, especially Mr. Khalid Mehmood and Mr. Ahmed Liaqat, to any company looking for a dependable maintenance partner in Dubai."
+      }
+    },
+    "prev": "Previous",
+    "next": "Next"
+  },
   "contact": {
     "heading": "Start your project",
     "lead": "Tell us what you need and we will reply on WhatsApp.",
     "mobile": "Mobile / WhatsApp",
     "office": "Office line",
-    "location": "Location",
-    "locationValue": "Dubai, United Arab Emirates",
+    "location": "Office location",
+    "locationValue": "Office No: B-19, M&S Business Center, Al Garhoud, Dubai, UAE",
     "name": "Your name",
     "phone": "Phone number",
     "service": "Service",
     "other": "Other",
     "message": "Describe your project",
     "send": "Send on WhatsApp",
-    "whatsapp": "Hello Desert Rise, I am {name} ({phone}). Service: {service}. {message}"
-  },
-  "cta": {
-    "heading": "Ready to upgrade your space?",
-    "call": "Call"
+    "whatsapp": "Hello Desert Rise, I am {name} ({phone}). Service: {service}. {message}",
+    "directions": "Get directions",
+    "mapTitle": "Desert Rise office location",
+    "visitUs": "Visit our office"
   },
   "footer": {
     "description": "Dubai-based technical services company: renovation, maintenance and fit-outs for homes and businesses.",
@@ -278,12 +395,23 @@
     "contact": "Contact",
     "whatsapp": "WhatsApp",
     "hours": "Available 24 hours a day, 7 days a week",
-    "copyright": "© 2026 Desert Rise Renovation Technical Services L.L.C. All rights reserved.",
-    "tagline": "Dubai, UAE · Available 24/7"
+    "copyright": "Â© 2026 Desert Rise Renovation Technical Services L.L.C. All rights reserved.",
+    "tagline": "Dubai, UAE Â· Available 24/7"
+  },
+  "dock": {
+    "whatsapp": "WhatsApp",
+    "top": "Back to top"
   },
   "a11y": {
     "quickContact": "Quick contact",
+    "scrollTop": "Scroll to top",
     "call": "Call",
     "whatsapp": "WhatsApp"
+  },
+  "clients": {
+    "eyebrow": "Trusted by",
+    "heading": "Our valued clients",
+    "lead": "Property and holiday-home brands who rely on our team across Dubai.",
+    "follow": "Follow on Instagram"
   }
 }

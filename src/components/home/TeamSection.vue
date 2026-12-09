@@ -9,12 +9,13 @@ import { team } from '@/data/team'
     <div class="glow glow-b" />
     <div class="container-x relative">
       <div v-reveal class="mb-14 text-center">
+        <span class="mx-auto mb-6 block h-1 w-[84px] rounded bg-gradient-to-r from-ink to-gold" />
         <span class="eyebrow mb-3.5">{{ $t('team.eyebrow') }}</span>
         <h2 class="h2 mx-auto max-w-none text-white">{{ $t('team.heading') }}</h2>
         <p class="lead mx-auto text-[#b8af96]">{{ $t('team.lead') }}</p>
       </div>
       <div
-        class="flex snap-x snap-mandatory gap-5 overflow-x-auto pb-4 sm:grid sm:grid-cols-2 sm:gap-7 sm:overflow-visible lg:grid-cols-4"
+        class="flex snap-x snap-mandatory gap-5 overflow-x-auto pb-4 sm:grid sm:grid-cols-2 sm:gap-7 sm:overflow-visible lg:grid-cols-5"
       >
         <div
           v-for="(m, i) in team"

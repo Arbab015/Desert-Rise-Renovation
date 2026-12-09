@@ -8,5 +8,5 @@ Recommended per clip: 1920x1080, up to 15 seconds, no audio track, H.264, about 
 
 If a file is missing it is skipped, and with no videos at all the animated skyline is shown.
 
-Optional music: put a track at `public/audio/hero.mp3` (see `HERO_AUDIO` in `src/constants/site.js`).
-The sound button only appears when that file exists.
+Optional music: put a track at `public/audio/hero.m4a` (or `.mp3`, and update `HERO_AUDIO` in
+`src/constants/site.js` to match). The sound button only appears when that file exists.

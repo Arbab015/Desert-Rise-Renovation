@@ -2,19 +2,13 @@
 import { computed } from 'vue'
 import AppIcon from '@/components/ui/AppIcon.vue'
 import ServiceCard from './ServiceCard.vue'
-import { services, categories } from '@/data/services'
+import { services } from '@/data/services'
 import { useServicesState } from '@/composables/useServicesState'
 
-const { activeCategory, visibleCount, setCategory, loadMore, showLess, STEP } = useServicesState()
-const filtered = computed(() =>
-  activeCategory.value === 'all'
-    ? services
-    : services.filter((s) => s.category === activeCategory.value),
-)
-const visible = computed(() => filtered.value.slice(0, visibleCount.value))
-const remaining = computed(() => Math.max(filtered.value.length - visibleCount.value, 0))
-const canCollapse = computed(() => remaining.value === 0 && filtered.value.length > STEP)
-const tabs = ['all', ...categories]
+const { visibleCount, loadMore, showLess, STEP } = useServicesState()
+const visible = computed(() => services.slice(0, visibleCount.value))
+const remaining = computed(() => Math.max(services.length - visibleCount.value, 0))
+const canCollapse = computed(() => remaining.value === 0 && services.length > STEP)
 
 function collapse() {
   showLess()
@@ -25,27 +19,14 @@ function collapse() {
 <template>
   <section id="services" class="section bg-alt">
     <div class="container-x">
+      <span v-reveal class="mb-6 block h-1 w-[84px] rounded bg-gradient-to-r from-ink to-gold" />
       <h2 v-reveal class="h2">{{ $t('services.heading') }}</h2>
       <p v-reveal class="lead mb-9">{{ $t('services.lead') }}</p>
-
-      <div v-reveal class="mb-12 flex flex-wrap gap-2" role="tablist">
-        <button
-          v-for="tab in tabs"
-          :key="tab"
-          role="tab"
-          :aria-selected="activeCategory === tab"
-          class="tab"
-          :class="{ on: activeCategory === tab }"
-          @click="setCategory(tab)"
-        >
-          {{ $t(`services.tabs.${tab}`) }}
-        </button>
-      </div>
 
       <TransitionGroup
         name="card"
         tag="div"
-        class="grid gap-x-8 gap-y-14 sm:grid-cols-2 lg:grid-cols-3"
+        class="grid gap-x-7 gap-y-8 sm:grid-cols-2 lg:grid-cols-3 lg:gap-x-8"
       >
         <ServiceCard
           v-for="(s, i) in visible"
@@ -56,9 +37,9 @@ function collapse() {
         />
       </TransitionGroup>
 
-      <div class="mt-14 flex flex-col items-center gap-4">
+      <div class="mt-10 flex flex-col items-center gap-4">
         <p class="text-sm text-muted" aria-live="polite">
-          {{ $t('services.showing', { a: visible.length, b: filtered.length }) }}
+          {{ $t('services.showing', { a: visible.length, b: services.length }) }}
         </p>
         <button v-if="remaining > 0" class="btn btn-gold px-8 py-3.5 text-base" @click="loadMore">
           <AppIcon name="plus" :size="18" /> {{ $t('services.loadMore') }}
@@ -79,30 +60,6 @@ function collapse() {
 </template>
 
 <style scoped>
-.tab {
-  padding: 10px 22px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: var(--sf);
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: 0.25s;
-}
-.tab:hover {
-  border-color: var(--gold);
-  transform: translateY(-2px);
-}
-.tab.on {
-  background: var(--blk);
-  border-color: var(--blk);
-  color: var(--gold2);
-}
-[data-theme='dark'] .tab.on {
-  background: var(--gold);
-  border-color: var(--gold);
-  color: var(--blk);
-}
 .card-enter-active {
   transition:
     opacity 0.6s,

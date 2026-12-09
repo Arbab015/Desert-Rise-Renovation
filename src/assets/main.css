@@ -80,14 +80,24 @@ html[lang='ar'] {
 }
 
 @layer base {
+  html,
+  body {
+    max-width: 100%;
+    overflow-x: clip;
+  }
   html {
     scroll-behavior: smooth;
     scroll-padding-top: 80px;
   }
   body {
     @apply bg-bg font-sans text-ink antialiased transition-colors duration-300;
-    overflow-x: hidden;
     line-height: 1.6;
+  }
+  img,
+  svg,
+  video,
+  canvas {
+    max-width: 100%;
   }
   h1,
   h2,

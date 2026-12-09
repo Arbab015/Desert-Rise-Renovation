@@ -1,6 +1,6 @@
 <script setup>
 import { ref, onMounted } from 'vue'
-import logo from '@/assets/images/logo.png'
+import logoLight from '@/assets/images/logo-light.png'
 
 const visible = ref(true)
 const leaving = ref(false)
@@ -24,7 +24,7 @@ onMounted(async () => {
     role="status"
     aria-live="polite"
   >
-    <img :src="logo" alt="DRR" class="logo" />
+    <img :src="logoLight" alt="DRR" class="logo" />
     <i class="bar" />
     <p>{{ $t('loader.welcome') }}</p>
   </div>
@@ -47,10 +47,8 @@ onMounted(async () => {
   transform: translateY(-100%);
 }
 .logo {
-  width: 190px;
-  padding: 10px;
-  border-radius: 16px;
-  background: #fff;
+  width: 320px;
+  max-width: 82vw;
   animation: breathe 1.6s ease-in-out infinite;
 }
 .bar {
@@ -76,7 +74,6 @@ p {
 @keyframes breathe {
   50% {
     transform: scale(1.05);
-    box-shadow: 0 0 50px rgb(217 176 74 / 0.55);
   }
 }
 @keyframes fill {

@@ -1,6 +1,4 @@
-<script setup>
-
-</script>
+<script setup></script>
 <template>
   <h1>{{ title }}</h1>
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" class="h-10 w-10" aria-hidden="true">

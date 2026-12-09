@@ -1,39 +1,45 @@
 /**
  * Service catalogue. Names/descriptions live in the locale files under services.items.<id>.
- * The first 9 entries are what visitors see before pressing "Load more".
- * Set photo: true (and add /public/images/services/<id>.jpg) to show a real photo.
+ * Photos are optional; services without one get a branded gradient tile instead.
  */
-export const categories = ['renovation', 'repairs', 'contracting']
+import villaPhoto from '@/assets/images/villa.jfif'
+import apartmentPhoto from '@/assets/images/appartment.jpg'
+import shopsPhoto from '@/assets/images/shops.jpg'
+import officePhoto from '@/assets/images/office.jpeg'
+import bedroomPhoto from '@/assets/images/bedroom.jpg'
+import kitchenPhoto from '@/assets/images/kitchen.jpeg'
+import bathroomPhoto from '@/assets/images/bathroom.jfif'
+import livingPhoto from '@/assets/images/living room.jpg'
+import acPhoto from '@/assets/images/AC repairing.jfif'
+import electricalPhoto from '@/assets/images/electrical.jfif'
+import handymanPhoto from '@/assets/images/handyman.jfif'
+import plumbingPhoto from '@/assets/images/plumbring.jfif'
+import paintingPhoto from '@/assets/images/premium painting.jfif'
+import carpentryPhoto from '@/assets/images/carpentry.jpg'
+import poolPhoto from '@/assets/images/swimming pool.jfif'
 
 export const services = [
-  { id: 'villa', icon: 'home', category: 'renovation' },
-  { id: 'apartment', icon: 'building', category: 'renovation' },
-  { id: 'shops', icon: 'shop', category: 'renovation' },
-  { id: 'offices', icon: 'building', category: 'renovation' },
-  { id: 'kitchen', icon: 'kitchen', category: 'renovation' },
-  { id: 'bathroom', icon: 'bath', category: 'renovation' },
-  { id: 'ac', icon: 'ac', category: 'repairs' },
-  { id: 'electrical', icon: 'bolt', category: 'repairs' },
-  { id: 'plumbing', icon: 'drop', category: 'repairs' },
-  { id: 'bedroom', icon: 'bed', category: 'renovation' },
-  { id: 'living', icon: 'sofa', category: 'renovation' },
-  { id: 'handyman', icon: 'wrench', category: 'repairs' },
-  { id: 'painting', icon: 'roller', category: 'repairs' },
-  { id: 'carpentry', icon: 'hammer', category: 'repairs' },
-  { id: 'tiling', icon: 'tile', category: 'repairs' },
-  { id: 'pool', icon: 'pool', category: 'repairs' },
-  { id: 'construction', icon: 'hat', category: 'contracting' },
-  { id: 'virtual', icon: 'cube', category: 'contracting' },
-  { id: 'maintenance', icon: 'cycle', category: 'contracting' },
-  { id: 'preconstruction', icon: 'clipboard', category: 'contracting' },
-  { id: 'pm', icon: 'kanban', category: 'contracting' },
-  { id: 'designbuild', icon: 'pen', category: 'contracting' },
-].map((s) => ({ photo: false, ...s }))
+  { id: 'villa', icon: 'home', category: 'renovation', image: villaPhoto },
+  { id: 'apartment', icon: 'building', category: 'renovation', image: apartmentPhoto },
+  { id: 'shops', icon: 'shop', category: 'renovation', image: shopsPhoto },
+  { id: 'offices', icon: 'building', category: 'renovation', image: officePhoto },
+  { id: 'bedroom', icon: 'bed', category: 'renovation', image: bedroomPhoto },
+  { id: 'kitchen', icon: 'kitchen', category: 'renovation', image: kitchenPhoto },
+  { id: 'bathroom', icon: 'bath', category: 'renovation', image: bathroomPhoto },
+  { id: 'living', icon: 'sofa', category: 'renovation', image: livingPhoto },
+  { id: 'landscaping', icon: 'leaf', category: 'renovation' },
+  { id: 'ac', icon: 'ac', category: 'repairs', image: acPhoto },
+  { id: 'electrical', icon: 'bolt', category: 'repairs', image: electricalPhoto },
+  { id: 'handyman', icon: 'wrench', category: 'repairs', image: handymanPhoto },
+  { id: 'plumbing', icon: 'drop', category: 'repairs', image: plumbingPhoto },
+  { id: 'painting', icon: 'roller', category: 'repairs', image: paintingPhoto },
+  { id: 'carpentry', icon: 'hammer', category: 'repairs', image: carpentryPhoto },
+  { id: 'pool', icon: 'pool', category: 'repairs', image: poolPhoto },
+]
 
 export const categoryMeta = {
   renovation: { icon: 'home' },
   repairs: { icon: 'bolt' },
-  contracting: { icon: 'clipboard' },
 }
 
 /** Quick links shown in the footer "Popular" column. */

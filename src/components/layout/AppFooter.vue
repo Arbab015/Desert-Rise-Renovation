@@ -3,8 +3,7 @@ import { RouterLink } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import AppIcon from '@/components/ui/AppIcon.vue'
 import { setLocale } from '@/i18n'
-import { useServicesState } from '@/composables/useServicesState'
-import { categories, services, popularIds } from '@/data/services'
+import { services, popularIds } from '@/data/services'
 import {
   PHONE_MOBILE,
   PHONE_MOBILE_LABEL,
@@ -12,16 +11,16 @@ import {
   PHONE_OFFICE_LABEL,
   whatsappLink,
 } from '@/constants/site'
-import logo from '@/assets/images/logo.png'
+import logoLight from '@/assets/images/logo-light.png'
 
 const { locale } = useI18n()
-const { setCategory } = useServicesState()
 const navLinks = [
   ['home', '#home'],
   ['about', '#about'],
   ['services', '#services'],
   ['team', '#team'],
   ['process', '#process'],
+  ['reviews', '#reviews'],
   ['contact', '#contact'],
 ]
 const popular = services.filter((s) => popularIds.includes(s.id))
@@ -31,10 +30,12 @@ const popular = services.filter((s) => popularIds.includes(s.id))
   <footer class="bg-gradient-to-br from-night via-night to-night-2 text-[15px] text-[#cfc6ad]">
     <div class="h-1 bg-gradient-to-r from-night-2 via-gold to-gold-light" />
     <div
-      class="container-x grid gap-10 pt-16 pb-14 sm:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_1fr_1.2fr]"
+      class="container-x footer-grid grid gap-10 pt-16 pb-14 sm:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_1fr_1.2fr]"
     >
-      <div class="sm:col-span-2 lg:col-span-1">
-        <img :src="logo" alt="DRR logo" class="h-16 w-auto rounded-md bg-white px-1 py-0.5" />
+      <div v-reveal class="footer-brand sm:col-span-2 lg:col-span-1">
+        <RouterLink to="/" class="footer-logo-link" aria-label="Desert Rise home">
+          <img :src="logoLight" alt="Desert Rise Renovation" class="footer-logo" decoding="async" />
+        </RouterLink>
         <p class="mt-5 max-w-[34ch] leading-7">{{ $t('footer.description') }}</p>
         <div class="mt-6 flex flex-wrap gap-2.5">
           <button
@@ -52,35 +53,44 @@ const popular = services.filter((s) => popularIds.includes(s.id))
         </div>
       </div>
 
-      <div>
+      <div v-reveal="80" class="footer-nav">
         <h4 class="foot-h">{{ $t('footer.navigation') }}</h4>
         <ul class="foot-list">
           <li v-for="[k, h] in navLinks" :key="k">
+            <AppIcon name="chevronRight" :size="12" class="foot-arrow" />
             <RouterLink :to="{ path: '/', hash: h }">{{ $t(`nav.${k}`) }}</RouterLink>
           </li>
         </ul>
       </div>
-      <div>
+      <div v-reveal="160" class="footer-services">
         <h4 class="foot-h">{{ $t('footer.services') }}</h4>
-        <ul class="foot-list">
-          <li v-for="c in categories" :key="c">
-            <RouterLink :to="{ path: '/', hash: '#services' }" @click="setCategory(c)">{{
-              $t(`navServices.${c}.title`)
+        <ul class="foot-list desktop-only">
+          <li>
+            <RouterLink :to="{ path: '/', hash: '#services' }">{{
+              $t('services.tabs.all')
             }}</RouterLink>
           </li>
         </ul>
-      </div>
-      <div>
-        <h4 class="foot-h">{{ $t('footer.popular') }}</h4>
-        <ul class="foot-list">
-          <li v-for="s in popular" :key="s.id">
-            <RouterLink :to="{ path: '/', hash: '#services' }" @click="setCategory('all')">{{
+        <ul class="foot-list mobile-only">
+          <li v-for="s in services" :key="s.id">
+            <AppIcon name="chevronRight" :size="12" class="foot-arrow" />
+            <RouterLink :to="`/services/${s.id}`">{{
               $t(`services.items.${s.id}.name`)
             }}</RouterLink>
           </li>
         </ul>
       </div>
-      <div>
+      <div v-reveal="240" class="footer-popular">
+        <h4 class="foot-h">{{ $t('footer.popular') }}</h4>
+        <ul class="foot-list">
+          <li v-for="s in popular" :key="s.id">
+            <RouterLink :to="{ path: '/', hash: '#services' }">{{
+              $t(`services.items.${s.id}.name`)
+            }}</RouterLink>
+          </li>
+        </ul>
+      </div>
+      <div v-reveal="320" class="footer-contact">
         <h4 class="foot-h">{{ $t('footer.contact') }}</h4>
         <ul class="foot-list">
           <li dir="ltr" class="text-start">
@@ -125,6 +135,23 @@ const popular = services.filter((s) => popularIds.includes(s.id))
 </template>
 
 <style scoped>
+.footer-logo-link {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+}
+.footer-logo {
+  display: block;
+  width: min(240px, 100%);
+  height: auto;
+  max-height: 72px;
+  object-fit: contain;
+  object-position: left center;
+  filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.18));
+}
+[dir='rtl'] .footer-logo {
+  object-position: right center;
+}
 .foot-h {
   margin-bottom: 20px;
   font-size: 14px;
@@ -138,8 +165,13 @@ const popular = services.filter((s) => popularIds.includes(s.id))
   padding: 0;
   margin: 0;
 }
+.foot-list li {
+  min-width: 0;
+}
 .foot-list a {
   display: inline-block;
+  min-width: 0;
+  overflow-wrap: anywhere;
   color: #e8e0c8;
   transition:
     color 0.25s,
@@ -151,6 +183,73 @@ const popular = services.filter((s) => popularIds.includes(s.id))
 }
 [dir='rtl'] .foot-list a:hover {
   transform: translateX(-5px);
+}
+.foot-arrow {
+  display: none;
+  flex: none;
+  color: var(--gold2);
+}
+.mobile-only {
+  display: none;
+}
+@media (max-width: 767px) {
+  .footer-grid {
+    grid-template-columns: 1fr 1fr;
+    column-gap: 1.25rem;
+    row-gap: 1.5rem;
+  }
+  .footer-brand {
+    grid-column: 1 / -1;
+  }
+  .footer-nav {
+    grid-column: 1;
+    grid-row: 2;
+  }
+  .footer-contact {
+    grid-column: 1;
+    grid-row: 3;
+  }
+  .footer-services {
+    grid-column: 2;
+    grid-row: 2 / span 2;
+  }
+  .footer-popular,
+  .desktop-only {
+    display: none;
+  }
+  .mobile-only {
+    display: grid;
+  }
+  .foot-h {
+    margin-bottom: 0;
+    padding-bottom: 12px;
+    position: relative;
+  }
+  .foot-h::after {
+    content: '';
+    position: absolute;
+    inset-inline-start: 0;
+    bottom: 0;
+    width: 36px;
+    height: 2px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--gold), var(--gold-light));
+  }
+  .foot-list {
+    gap: 0;
+  }
+  .foot-list li {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 0;
+  }
+  .foot-list li:first-child {
+    padding-top: 0;
+  }
+  .foot-arrow {
+    display: block;
+  }
 }
 .lang-pill {
   padding: 9px 18px;
