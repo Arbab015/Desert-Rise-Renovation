@@ -8,6 +8,7 @@ const props = defineProps({
   stroke: { type: Number, default: 1.8 },
 })
 const markup = computed(() => icons[props.name] ?? '')
+const filled = computed(() => props.name === 'whatsapp')
 </script>
 
 <template>
@@ -15,9 +16,9 @@ const markup = computed(() => icons[props.name] ?? '')
     :width="size"
     :height="size"
     viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    :stroke-width="stroke"
+    :fill="filled ? 'currentColor' : 'none'"
+    :stroke="filled ? 'none' : 'currentColor'"
+    :stroke-width="filled ? 0 : stroke"
     stroke-linecap="round"
     stroke-linejoin="round"
     aria-hidden="true"

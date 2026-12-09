@@ -1,22 +1,30 @@
 <script setup>
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute, RouterLink } from 'vue-router'
+import { useI18n } from 'vue-i18n'
 import AppIcon from '@/components/ui/AppIcon.vue'
 import { services } from '@/data/services'
 import { useServicesState } from '@/composables/useServicesState'
+import { EMAIL, PHONE_MOBILE, PHONE_MOBILE_LABEL, whatsappLink } from '@/constants/site'
 
 const route = useRoute()
+const { locale } = useI18n()
 const { selectedService } = useServicesState()
 
 const service = computed(() => services.find((s) => s.id === route.params.id))
+const others = computed(() => services.filter((s) => s.id !== route.params.id))
 const images = computed(() => {
   if (!service.value) return []
   if (Array.isArray(service.value.images) && service.value.images.length) return service.value.images
   return service.value.image ? [service.value.image] : []
 })
+const trackStyle = computed(() => ({
+  transform: `translateX(${locale.value === 'ar' ? current.value * 100 : -current.value * 100}%)`,
+}))
 
 const current = ref(0)
 const lightbox = ref(false)
+const touchStartX = ref(0)
 
 watch(
   () => route.params.id,
@@ -34,7 +42,10 @@ function prev() {
   if (images.value.length < 2) return
   current.value = (current.value - 1 + images.value.length) % images.value.length
 }
-function openLightbox(i) {
+function goTo(i) {
+  current.value = i
+}
+function openLightbox(i = current.value) {
   current.value = i
   lightbox.value = true
 }
@@ -47,12 +58,28 @@ function onKey(e) {
   if (e.key === 'ArrowRight') next()
   if (e.key === 'ArrowLeft') prev()
 }
+function onTouchStart(e) {
+  touchStartX.value = e.changedTouches[0].clientX
+}
+function onTouchEnd(e) {
+  const dx = e.changedTouches[0].clientX - touchStartX.value
+  if (Math.abs(dx) < 40) return
+  if (dx < 0) next()
+  else prev()
+}
 function quoteFor(s) {
   selectedService.value = s?.id || service.value?.id || ''
 }
 
+watch(lightbox, (v) => {
+  document.body.style.overflow = v ? 'hidden' : ''
+})
+
 onMounted(() => window.addEventListener('keydown', onKey))
-onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
+onBeforeUnmount(() => {
+  document.body.style.overflow = ''
+  window.removeEventListener('keydown', onKey)
+})
 </script>
 
 <template>
@@ -93,98 +120,157 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
         </RouterLink>
       </nav>
 
-      <div class="main">
-        <div class="media-slider">
-          <div class="media-frame">
-            <button
-              v-if="images.length"
-              class="media-main-btn"
-              type="button"
-              :aria-label="$t('services.detail.preview')"
-              @click="openLightbox(current)"
-            >
-              <img
-                :src="images[current]"
-                :alt="$t(`services.items.${service.id}.name`)"
-                class="media-main"
+      <div class="layout">
+        <div class="main">
+          <div class="media-slider">
+            <div class="media-frame" @touchstart.passive="onTouchStart" @touchend.passive="onTouchEnd">
+              <div v-if="images.length" class="media-viewport">
+                <div class="media-track" :style="trackStyle">
+                  <button
+                    v-for="(img, i) in images"
+                    :key="img + i"
+                    class="media-slide"
+                    type="button"
+                    :aria-label="$t('services.detail.preview')"
+                    @click="openLightbox(i)"
+                  >
+                    <img
+                      :src="img"
+                      :alt="$t(`services.items.${service.id}.name`)"
+                      class="media-main"
+                      :loading="i === 0 ? 'eager' : 'lazy'"
+                      draggable="false"
+                    />
+                  </button>
+                </div>
+                <span class="media-zoom" aria-hidden="true"><AppIcon name="plus" :size="18" /></span>
+              </div>
+              <div v-else class="img-fallback"><AppIcon :name="service.icon" :size="96" /></div>
+
+              <template v-if="images.length > 1">
+                <button class="media-nav prev" type="button" :aria-label="$t('reviews.prev')" @click="prev">
+                  <AppIcon name="prev" :size="20" />
+                </button>
+                <button class="media-nav next" type="button" :aria-label="$t('reviews.next')" @click="next">
+                  <AppIcon name="next" :size="20" />
+                </button>
+              </template>
+            </div>
+
+            <div v-if="images.length > 1" class="media-dots" aria-label="Image navigation">
+              <button
+                v-for="(img, i) in images"
+                :key="'dot-' + i"
+                class="media-dot"
+                :class="{ active: i === current }"
+                type="button"
+                :aria-label="`Image ${i + 1}`"
+                :aria-current="i === current ? 'true' : undefined"
+                @click="goTo(i)"
               />
-              <span class="media-zoom"><AppIcon name="plus" :size="18" /></span>
-            </button>
-            <div v-else class="img-fallback"><AppIcon :name="service.icon" :size="96" /></div>
-
-            <template v-if="images.length > 1">
-              <button class="media-nav prev" type="button" aria-label="Previous image" @click.stop="prev">
-                <AppIcon name="prev" :size="20" />
-              </button>
-              <button class="media-nav next" type="button" aria-label="Next image" @click.stop="next">
-                <AppIcon name="next" :size="20" />
-              </button>
-              <span class="media-count">{{ current + 1 }} / {{ images.length }}</span>
-            </template>
+            </div>
           </div>
 
-          <div v-if="images.length > 1" class="thumbs">
-            <button
-              v-for="(img, i) in images"
-              :key="img + i"
-              class="thumb"
-              :class="{ active: i === current }"
-              type="button"
-              :aria-label="`Image ${i + 1}`"
-              @click="current = i"
+          <div class="section-head">
+            <span class="section-mark" />
+            <h2>{{ $t('services.detail.about') }}</h2>
+          </div>
+          <p class="body">{{ $t(`services.items.${service.id}.detailBody`) }}</p>
+
+          <div class="details-grid">
+            <article class="detail-card">
+              <span class="detail-icon"><AppIcon name="sparkle" :size="22" /></span>
+              <h3>{{ $t('services.detail.moreTitle') }}</h3>
+              <p>{{ $t(`services.items.${service.id}.detailMore1`) }}</p>
+            </article>
+            <article class="detail-card">
+              <span class="detail-icon"><AppIcon name="chat" :size="22" /></span>
+              <h3>{{ $t('services.detail.workTitle') }}</h3>
+              <p>{{ $t(`services.items.${service.id}.detailMore2`) }}</p>
+            </article>
+          </div>
+
+          <div class="promise">
+            <span class="promise-icon"><AppIcon name="check" :size="24" /></span>
+            <div>
+              <h3>{{ $t('services.detail.promiseTitle') }}</h3>
+              <p>{{ $t('services.detail.promise') }}</p>
+            </div>
+          </div>
+
+          <h3 class="includes-title">{{ $t('services.detail.includes') }}</h3>
+          <ul class="includes">
+            <li v-for="n in 4" :key="n">
+              <span class="dot"><AppIcon name="check" :size="14" /></span>
+              {{ $t(`services.items.${service.id}.inc${n}`) }}
+            </li>
+          </ul>
+
+          <div class="cta-box">
+            <div>
+              <h3>{{ $t('services.detail.ctaTitle') }}</h3>
+              <p>{{ $t('services.detail.ctaDesc') }}</p>
+            </div>
+            <RouterLink
+              :to="{ path: '/', hash: '#contact' }"
+              class="btn btn-gold"
+              @click="quoteFor(service)"
+              >{{ $t('services.getQuote') }}</RouterLink
             >
-              <img :src="img" :alt="''" loading="lazy" />
-            </button>
           </div>
         </div>
 
-        <div class="section-head">
-          <span class="section-mark" />
-          <h2>{{ $t('services.detail.about') }}</h2>
-        </div>
-        <p class="body">{{ $t(`services.items.${service.id}.detailBody`) }}</p>
-
-        <div class="details-grid">
-          <article class="detail-card">
-            <span class="detail-icon"><AppIcon name="sparkle" :size="22" /></span>
-            <h3>{{ $t('services.detail.moreTitle') }}</h3>
-            <p>{{ $t(`services.items.${service.id}.detailMore1`) }}</p>
-          </article>
-          <article class="detail-card">
-            <span class="detail-icon"><AppIcon name="chat" :size="22" /></span>
-            <h3>{{ $t('services.detail.workTitle') }}</h3>
-            <p>{{ $t(`services.items.${service.id}.detailMore2`) }}</p>
-          </article>
-        </div>
-
-        <div class="promise">
-          <span class="promise-icon"><AppIcon name="check" :size="24" /></span>
-          <div>
-            <h3>{{ $t('services.detail.promiseTitle') }}</h3>
-            <p>{{ $t('services.detail.promise') }}</p>
+        <aside class="side">
+          <div class="side-card side-services">
+            <div class="side-head">
+              <h4>{{ $t('services.detail.other') }}</h4>
+              <span class="side-count">{{ others.length }}</span>
+            </div>
+            <nav class="side-links" :aria-label="$t('services.detail.other')">
+              <RouterLink v-for="s in others" :key="s.id" :to="`/services/${s.id}`" class="side-link">
+                <span class="side-link-icon"><AppIcon :name="s.icon" :size="16" /></span>
+                <span class="side-link-text">{{ $t(`services.items.${s.id}.name`) }}</span>
+                <AppIcon name="arrow" :size="14" class="side-link-arrow flip-rtl" />
+              </RouterLink>
+            </nav>
           </div>
-        </div>
 
-        <h3 class="includes-title">{{ $t('services.detail.includes') }}</h3>
-        <ul class="includes">
-          <li v-for="n in 4" :key="n">
-            <span class="dot"><AppIcon name="check" :size="14" /></span>
-            {{ $t(`services.items.${service.id}.inc${n}`) }}
-          </li>
-        </ul>
-
-        <div class="cta-box">
-          <div>
-            <h3>{{ $t('services.detail.ctaTitle') }}</h3>
-            <p>{{ $t('services.detail.ctaDesc') }}</p>
+          <div class="side-card side-contact">
+            <p class="side-contact-kicker">{{ $t('contact.eyebrow') }}</p>
+            <h4>{{ $t('services.detail.ctaTitle') }}</h4>
+            <p class="side-contact-text">{{ $t('services.detail.ctaDesc') }}</p>
+            <div class="side-contact-actions">
+              <a class="side-contact-btn" :href="`tel:${PHONE_MOBILE}`">
+                <span class="side-contact-btn-icon"><AppIcon name="phone" :size="18" /></span>
+                <span>
+                  <small>{{ $t('contact.phoneLabel') }}</small>
+                  <strong>{{ PHONE_MOBILE_LABEL }}</strong>
+                </span>
+              </a>
+              <a class="side-contact-btn" :href="whatsappLink()" target="_blank" rel="noopener">
+                <span class="side-contact-btn-icon wa"><AppIcon name="whatsapp" :size="19" /></span>
+                <span>
+                  <small>{{ $t('footer.whatsapp') }}</small>
+                  <strong dir="ltr">{{ PHONE_MOBILE_LABEL }}</strong>
+                </span>
+              </a>
+              <a class="side-contact-btn" :href="`mailto:${EMAIL}`">
+                <span class="side-contact-btn-icon mail"><AppIcon name="mail" :size="18" /></span>
+                <span>
+                  <small>{{ $t('contact.email') }}</small>
+                  <strong>{{ EMAIL }}</strong>
+                </span>
+              </a>
+            </div>
+            <RouterLink
+              :to="{ path: '/', hash: '#contact' }"
+              class="btn btn-gold side-quote-btn"
+              @click="quoteFor(service)"
+            >
+              {{ $t('services.getQuote') }}
+            </RouterLink>
           </div>
-          <RouterLink
-            :to="{ path: '/', hash: '#contact' }"
-            class="btn btn-gold"
-            @click="quoteFor(service)"
-            >{{ $t('services.getQuote') }}</RouterLink
-          >
-        </div>
+        </aside>
       </div>
     </div>
 
@@ -281,11 +367,11 @@ h1 {
   padding-top: 34px;
 }
 .service-tabs {
-  display: flex;
+  display: none;
   gap: 10px;
   overflow-x: auto;
   padding: 4px 2px 14px;
-  margin-bottom: 26px;
+  margin-bottom: 22px;
   scrollbar-width: thin;
   scrollbar-color: color-mix(in srgb, var(--gold) 55%, var(--line)) transparent;
 }
@@ -323,8 +409,18 @@ h1 {
   color: #1a1407;
   box-shadow: 0 10px 24px -16px rgba(176, 132, 36, 0.8);
 }
+.layout {
+  display: grid;
+  gap: 34px;
+  align-items: start;
+}
+@media (min-width: 1080px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr) 340px;
+  }
+}
 .main {
-  max-width: 1120px;
+  min-width: 0;
 }
 .media-slider {
   margin-bottom: 30px;
@@ -333,23 +429,41 @@ h1 {
   position: relative;
   overflow: hidden;
   border-radius: 20px;
-  background: var(--alt);
+  background: #111;
   border: 1px solid var(--line);
+  box-shadow: 0 18px 44px -30px rgba(0, 0, 0, 0.45);
 }
-.media-main-btn {
-  display: block;
-  width: 100%;
+.media-viewport {
+  position: relative;
+  height: clamp(240px, 32vw, 400px);
+  overflow: hidden;
+}
+.media-track {
+  display: flex;
+  height: 100%;
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+.media-slide {
+  flex: 0 0 100%;
+  min-width: 0;
+  height: 100%;
   padding: 0;
   margin: 0;
   border: 0;
-  background: transparent;
+  background: #111;
   cursor: zoom-in;
   position: relative;
 }
+.media-slide:focus-visible,
+.media-nav:focus-visible,
+.media-dot:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
+}
 .media-main {
   width: 100%;
-  height: min(62vw, 560px);
-  min-height: 320px;
+  height: 100%;
   object-fit: cover;
   display: block;
 }
@@ -366,8 +480,10 @@ h1 {
   color: #fff;
   backdrop-filter: blur(6px);
   transition: transform 0.25s ease, background 0.25s ease;
+  z-index: 3;
+  pointer-events: none;
 }
-.media-main-btn:hover .media-zoom {
+.media-frame:hover .media-zoom {
   transform: scale(1.05);
   background: rgba(15, 15, 15, 0.62);
 }
@@ -381,70 +497,52 @@ h1 {
   height: 46px;
   border: 0;
   border-radius: 14px;
-  background: rgba(255, 255, 255, 0.9);
+  background: rgba(255, 255, 255, 0.92);
   color: #1a1407;
   box-shadow: 0 10px 24px -14px rgba(0, 0, 0, 0.55);
   cursor: pointer;
-  transition: transform 0.25s ease, background 0.25s ease;
-  z-index: 2;
+  transition: transform 0.25s ease, background 0.25s ease, opacity 0.25s ease;
+  z-index: 4;
+  opacity: 0.92;
 }
 .media-nav:hover {
   transform: translateY(-50%) scale(1.04);
   background: #fff;
+  opacity: 1;
 }
 .media-nav.prev { left: 14px; }
 .media-nav.next { right: 14px; }
-.media-count {
-  position: absolute;
-  left: 16px;
-  bottom: 16px;
-  padding: 7px 12px;
-  border-radius: 999px;
-  background: rgba(15, 15, 15, 0.48);
-  color: #fff;
-  font-size: 12px;
-  font-weight: 700;
-  backdrop-filter: blur(6px);
-  z-index: 2;
-}
 .img-fallback {
-  height: 380px;
+  height: clamp(240px, 32vw, 400px);
   display: grid;
   place-items: center;
   color: var(--gold-dark);
-}
-.thumbs {
-  display: flex;
-  gap: 10px;
-  overflow-x: auto;
-  padding: 12px 2px 2px;
-}
-.thumb {
-  flex: 0 0 88px;
-  width: 88px;
-  height: 64px;
-  padding: 0;
-  border: 2px solid transparent;
-  border-radius: 12px;
-  overflow: hidden;
   background: var(--alt);
+}
+.media-dots {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 14px 6px 2px;
+}
+.media-dot {
+  width: 9px;
+  height: 9px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--gold) 22%, var(--line));
   cursor: pointer;
-  opacity: 0.6;
-  transition: opacity 0.25s ease, border-color 0.25s ease, transform 0.25s ease;
+  transition: width 0.25s ease, background 0.25s ease, transform 0.25s ease;
 }
-.thumb img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
+.media-dot:hover {
+  transform: scale(1.15);
+  background: color-mix(in srgb, var(--gold) 60%, var(--line));
 }
-.thumb:hover {
-  opacity: 0.9;
-}
-.thumb.active {
-  opacity: 1;
-  border-color: var(--gold);
-  transform: translateY(-1px);
+.media-dot.active {
+  width: 28px;
+  background: linear-gradient(90deg, var(--gold-dark), var(--gold));
 }
 .section-head {
   display: flex;
@@ -481,24 +579,28 @@ h1 {
   }
 }
 .detail-card {
-  padding: 24px;
+  padding: 26px 26px 24px;
   border: 1px solid var(--line);
   border-radius: 18px;
   background: var(--sf);
+  box-shadow: 0 14px 34px -30px var(--sh);
+  min-width: 0;
 }
 .detail-icon {
-  display: grid;
+  display: inline-grid;
   place-items: center;
-  width: 44px;
-  height: 44px;
+  width: 46px;
+  height: 46px;
   margin-bottom: 14px;
   border-radius: 12px;
-  background: linear-gradient(135deg, var(--goldd), var(--gold2));
-  color: var(--blk);
+  background: color-mix(in srgb, var(--gold) 14%, transparent);
+  color: var(--gold-dark);
+  border: 1px solid color-mix(in srgb, var(--gold) 28%, var(--line));
 }
 .detail-card h3 {
-  font-size: 18px;
-  margin-bottom: 8px;
+  font-size: 20px;
+  margin: 0 0 10px;
+  color: var(--ink);
 }
 .detail-card p {
   margin: 0;
@@ -599,24 +701,28 @@ h1 {
   align-items: center;
   gap: 18px;
   padding: 24px;
-  background: rgba(10, 10, 10, 0.88);
+  background: rgba(8, 8, 8, 0.92);
 }
 .lightbox-figure {
   margin: 0;
   min-width: 0;
+  width: 100%;
+  height: calc(100vh - 96px);
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 10px;
+  justify-content: center;
+  gap: 12px;
 }
 .lightbox-img {
-  max-width: min(100%, 1200px);
-  max-height: calc(100vh - 120px);
+  max-width: min(100%, 1280px);
+  max-height: calc(100vh - 140px);
   width: auto;
   height: auto;
   object-fit: contain;
-  border-radius: 12px;
+  border-radius: 10px;
   display: block;
+  box-shadow: 0 24px 70px -30px rgba(0, 0, 0, 0.8);
 }
 .lightbox-cap {
   color: #ddd;
@@ -652,10 +758,206 @@ h1 {
   color: #fff;
   cursor: pointer;
 }
+.side {
+  display: grid;
+  gap: 20px;
+}
+@media (min-width: 1080px) {
+  .side {
+    position: sticky;
+    top: 96px;
+    align-self: start;
+  }
+}
+.side-card {
+  padding: 24px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--sf);
+  box-shadow: 0 16px 38px -30px var(--sh);
+}
+.side-services {
+  max-height: min(560px, calc(100vh - 120px));
+  display: flex;
+  flex-direction: column;
+}
+.side-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.side-card h4 {
+  font-size: 20px;
+  font-weight: 700;
+  margin: 0;
+  color: var(--ink);
+}
+.side-count {
+  display: grid;
+  place-items: center;
+  min-width: 30px;
+  height: 30px;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--gold) 14%, transparent);
+  color: var(--gold-dark);
+  font-size: 12px;
+  font-weight: 700;
+}
+.side-links {
+  display: grid;
+  gap: 6px;
+  max-height: 420px;
+  overflow: auto;
+  padding-inline-end: 6px;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--gold) 55%, var(--line)) transparent;
+}
+@media (min-width: 1080px) {
+  .side-services .side-links {
+    max-height: none;
+    min-height: 0;
+    flex: 1;
+  }
+}
+.side-links::-webkit-scrollbar {
+  width: 5px;
+}
+.side-links::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--gold) 55%, var(--line));
+  border-radius: 999px;
+}
+.side-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 10px;
+  border-radius: 12px;
+  color: var(--ink);
+  text-decoration: none;
+  font-weight: 500;
+  font-size: 14px;
+  transition: background 0.25s ease, color 0.25s ease, transform 0.25s ease;
+}
+.side-link:hover {
+  background: color-mix(in srgb, var(--gold) 8%, transparent);
+  color: var(--gold-dark);
+  transform: translateX(2px);
+}
+.side-link + .side-link {
+  border-top: 1px solid var(--line);
+}
+.side-link-icon {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  flex: none;
+  border-radius: 10px;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--gold) 22%, transparent), color-mix(in srgb, var(--gold) 8%, transparent));
+  border: 1px solid color-mix(in srgb, var(--gold) 30%, var(--line));
+  color: var(--gold-dark);
+  transition: transform 0.25s ease, background 0.25s ease, color 0.25s ease;
+}
+.side-link:hover .side-link-icon {
+  transform: scale(1.04);
+  background: linear-gradient(135deg, var(--goldd), var(--gold2));
+  color: #1a1407;
+  border-color: transparent;
+}
+.side-link-text {
+  min-width: 0;
+  line-height: 1.4;
+}
+.side-link-arrow {
+  margin-inline-start: auto;
+  color: var(--mut);
+  flex: none;
+}
+.side-contact {
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--gold) 10%, var(--sf)) 0%, var(--sf) 140px),
+    var(--sf);
+}
+.side-contact-kicker {
+  margin: 0 0 8px;
+  color: var(--gold-dark);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.side-contact-text {
+  margin: 10px 0 18px;
+  color: var(--mut);
+  font-size: 14px;
+  line-height: 1.75;
+}
+.side-contact-actions {
+  display: grid;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.side-contact-btn {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+  color: var(--ink);
+  text-decoration: none;
+}
+.side-contact-btn + .side-contact-btn {
+  border-top: 1px solid var(--line);
+}
+.side-contact-btn-icon {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  flex: none;
+  border-radius: 12px;
+  background: var(--alt);
+  color: var(--gold-dark);
+}
+.side-contact-btn-icon.wa {
+  background: color-mix(in srgb, #25d366 14%, transparent);
+  color: #1a9a50;
+}
+.side-contact-btn-icon.mail {
+  background: color-mix(in srgb, #d97706 14%, transparent);
+  color: #b45309;
+}
+.side-contact-btn small {
+  display: block;
+  margin-bottom: 2px;
+  color: var(--mut);
+  font-size: 12px;
+}
+.side-contact-btn strong {
+  font-size: 14px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.side-quote-btn {
+  width: 100%;
+  justify-content: center;
+}
+@media (max-width: 1079px) {
+  .service-tabs {
+    display: flex;
+  }
+  .side {
+    grid-template-columns: 1fr;
+  }
+  .side-services {
+    display: none;
+  }
+}
 @media (max-width: 720px) {
-  .media-main {
-    height: 58vw;
-    min-height: 240px;
+  .media-viewport {
+    height: min(62vw, 320px);
   }
   .media-nav {
     width: 40px;
@@ -668,7 +970,7 @@ h1 {
     padding: 64px 16px 20px;
     gap: 12px;
   }
-  .lightbox-figure { grid-area: fig; }
+  .lightbox-figure { grid-area: fig; height: auto; }
   .lightbox-nav.prev { grid-area: prev; justify-self: end; }
   .lightbox-nav.next { grid-area: next; justify-self: start; }
   .lightbox-img { max-height: calc(100vh - 190px); }

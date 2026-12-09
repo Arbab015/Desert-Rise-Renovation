@@ -385,7 +385,10 @@
     "whatsapp": "Hello Desert Rise, I am {name} ({phone}). Service: {service}. {message}",
     "directions": "Get directions",
     "mapTitle": "Desert Rise office location",
-    "visitUs": "Visit our office"
+    "visitUs": "Visit our office",
+    "email": "Email",
+    "eyebrow": "Get in touch",
+    "phoneLabel": "Phone"
   },
   "footer": {
     "description": "Dubai-based technical services company: renovation, maintenance and fit-outs for homes and businesses.",
@@ -396,7 +399,8 @@
     "whatsapp": "WhatsApp",
     "hours": "Available 24 hours a day, 7 days a week",
     "copyright": "Â© 2026 Desert Rise Renovation Technical Services L.L.C. All rights reserved.",
-    "tagline": "Dubai, UAE Â· Available 24/7"
+    "tagline": "Dubai, UAE Â· Available 24/7",
+    "followUs": "Follow us"
   },
   "dock": {
     "whatsapp": "WhatsApp",
@@ -406,7 +410,11 @@
     "quickContact": "Quick contact",
     "scrollTop": "Scroll to top",
     "call": "Call",
-    "whatsapp": "WhatsApp"
+    "whatsapp": "WhatsApp",
+    "facebook": "Facebook",
+    "instagram": "Instagram",
+    "tiktok": "TikTok",
+    "email": "Email"
   },
   "clients": {
     "eyebrow": "Trusted by",

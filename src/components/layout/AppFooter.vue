@@ -5,10 +5,14 @@ import AppIcon from '@/components/ui/AppIcon.vue'
 import { setLocale } from '@/i18n'
 import { services, popularIds } from '@/data/services'
 import {
+  EMAIL,
+  FACEBOOK_URL,
+  INSTAGRAM_URL,
   PHONE_MOBILE,
   PHONE_MOBILE_LABEL,
   PHONE_OFFICE,
   PHONE_OFFICE_LABEL,
+  TIKTOK_URL,
   whatsappLink,
 } from '@/constants/site'
 import logoLight from '@/assets/images/logo-light.png'
@@ -100,25 +104,39 @@ const popular = services.filter((s) => popularIds.includes(s.id))
             <a :href="`tel:${PHONE_OFFICE}`">{{ PHONE_OFFICE_LABEL }}</a>
           </li>
           <li>
+            <a :href="`mailto:${EMAIL}`">{{ EMAIL }}</a>
+          </li>
+          <li>
             <a :href="whatsappLink()" target="_blank" rel="noopener">{{ $t('footer.whatsapp') }}</a>
           </li>
           <li class="text-[#9b927a]">{{ $t('contact.locationValue') }}</li>
           <li class="leading-6 text-[#9b927a]">{{ $t('footer.hours') }}</li>
         </ul>
-        <div class="mt-6 flex gap-3">
+        <p class="follow-label">{{ $t('footer.followUs') }}</p>
+        <div class="flex flex-wrap gap-3">
           <a
-            :href="whatsappLink()"
+            :href="FACEBOOK_URL"
             target="_blank"
             rel="noopener"
-            class="social bg-gradient-to-br from-[#1fa855] to-[#25D366] text-white"
-            :aria-label="$t('a11y.whatsapp')"
-            ><AppIcon name="chat"
+            class="social bg-[#1877F2] text-white"
+            :aria-label="$t('a11y.facebook')"
+            ><AppIcon name="facebook"
           /></a>
           <a
-            :href="`tel:${PHONE_MOBILE}`"
-            class="social bg-gradient-to-br from-gold-dark to-gold-light text-night"
-            :aria-label="$t('a11y.call')"
-            ><AppIcon name="phone"
+            :href="INSTAGRAM_URL"
+            target="_blank"
+            rel="noopener"
+            class="social bg-gradient-to-br from-[#f58529] via-[#dd2a7b] to-[#515bd4] text-white"
+            :aria-label="$t('a11y.instagram')"
+            ><AppIcon name="instagram"
+          /></a>
+          <a
+            :href="TIKTOK_URL"
+            target="_blank"
+            rel="noopener"
+            class="social bg-[#111827] text-white ring-1 ring-white/15"
+            :aria-label="$t('a11y.tiktok')"
+            ><AppIcon name="tiktok"
           /></a>
         </div>
       </div>
@@ -268,6 +286,12 @@ const popular = services.filter((s) => popularIds.includes(s.id))
   background: #fff;
   color: var(--blk);
   border-color: #fff;
+}
+.follow-label {
+  margin: 22px 0 12px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #fff;
 }
 .social {
   display: grid;

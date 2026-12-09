@@ -4,6 +4,10 @@ export const PHONE_OFFICE = '+97143436544'
 export const PHONE_OFFICE_LABEL = '+971 4 343 6544'
 // export const WHATSAPP_NUMBER = '971543522444'
 export const WHATSAPP_NUMBER = '923160890225'
+export const EMAIL = 'infor@desertriserenovation.com'
+export const FACEBOOK_URL = 'https://www.facebook.com/'
+export const INSTAGRAM_URL = 'https://www.instagram.com/'
+export const TIKTOK_URL = 'https://www.tiktok.com/'
 /**
  * Hero background slides. Put the files in /public/videos (hero-1.mp4, hero-1.jpg ...).
  * Add or remove entries freely; a missing file is skipped and the animated skyline shows instead.

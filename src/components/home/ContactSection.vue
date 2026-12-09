@@ -5,6 +5,7 @@ import AppIcon from '@/components/ui/AppIcon.vue'
 import { services } from '@/data/services'
 import { useServicesState } from '@/composables/useServicesState'
 import {
+  EMAIL,
   PHONE_MOBILE,
   PHONE_MOBILE_LABEL,
   PHONE_OFFICE,
@@ -45,18 +46,26 @@ function submit() {
           <p class="lead contact-lead">{{ $t('contact.lead') }}</p>
 
           <div class="info-list">
-            <a class="info-link is-whatsapp" :href="`tel:${PHONE_MOBILE}`">
-              <span class="icon-box"><AppIcon name="chat" :size="20" /></span>
+            <a class="info-link is-whatsapp" :href="whatsappLink()" target="_blank" rel="noopener">
+              <span class="icon-box"><AppIcon name="whatsapp" :size="22" /></span>
               <span class="info-text">
                 <span class="label">{{ $t('contact.mobile') }}</span>
                 <span class="value" dir="ltr">{{ PHONE_MOBILE_LABEL }}</span>
               </span>
+              <span class="arrow" aria-hidden="true"><AppIcon name="arrowUpRight" :size="16" /></span>
             </a>
             <a class="info-link is-phone" :href="`tel:${PHONE_OFFICE}`">
               <span class="icon-box"><AppIcon name="phone" :size="20" /></span>
               <span class="info-text">
                 <span class="label">{{ $t('contact.office') }}</span>
                 <span class="value" dir="ltr">{{ PHONE_OFFICE_LABEL }}</span>
+              </span>
+            </a>
+            <a class="info-link is-email" :href="`mailto:${EMAIL}`">
+              <span class="icon-box"><AppIcon name="mail" :size="20" /></span>
+              <span class="info-text">
+                <span class="label">{{ $t('contact.email') }}</span>
+                <span class="value">{{ EMAIL }}</span>
               </span>
             </a>
             <a
@@ -126,7 +135,7 @@ function submit() {
             />
           </label>
           <button class="btn btn-gold send-btn" type="submit">
-            <AppIcon name="chat" :size="18" />
+            <AppIcon name="whatsapp" :size="18" />
             <span>{{ $t('contact.send') }}</span>
           </button>
         </form>
@@ -238,6 +247,12 @@ function submit() {
   --soft: color-mix(in srgb, #2fb5c9 13%, transparent);
   --border: color-mix(in srgb, #2fb5c9 45%, transparent);
   --deep: #0a5088;
+}
+.is-email {
+  --accent: #d97706;
+  --soft: color-mix(in srgb, #d97706 12%, transparent);
+  --border: color-mix(in srgb, #d97706 45%, transparent);
+  --deep: #92400e;
 }
 .is-location {
   --accent: #f59e0b;

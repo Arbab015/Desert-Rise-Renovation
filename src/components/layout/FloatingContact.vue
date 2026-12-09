@@ -41,7 +41,7 @@ function scrollToTop() {
         @click="close"
       >
         <span class="label">{{ $t('dock.whatsapp') }}</span>
-        <span class="ico"><AppIcon name="chat" :size="18" /></span>
+        <span class="ico"><AppIcon name="whatsapp" :size="20" /></span>
       </a>
     </div>
 

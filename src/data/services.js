@@ -18,23 +18,25 @@ import paintingPhoto from '@/assets/images/premium painting.jfif'
 import carpentryPhoto from '@/assets/images/carpentry.jpg'
 import poolPhoto from '@/assets/images/swimming pool.jfif'
 
+const triple = (img) => [img, img, img]
+
 export const services = [
-  { id: 'villa', icon: 'home', category: 'renovation', image: villaPhoto },
-  { id: 'apartment', icon: 'building', category: 'renovation', image: apartmentPhoto },
-  { id: 'shops', icon: 'shop', category: 'renovation', image: shopsPhoto },
-  { id: 'offices', icon: 'building', category: 'renovation', image: officePhoto },
-  { id: 'bedroom', icon: 'bed', category: 'renovation', image: bedroomPhoto },
-  { id: 'kitchen', icon: 'kitchen', category: 'renovation', image: kitchenPhoto },
-  { id: 'bathroom', icon: 'bath', category: 'renovation', image: bathroomPhoto },
-  { id: 'living', icon: 'sofa', category: 'renovation', image: livingPhoto },
+  { id: 'villa', icon: 'home', category: 'renovation', image: villaPhoto, images: triple(villaPhoto) },
+  { id: 'apartment', icon: 'building', category: 'renovation', image: apartmentPhoto, images: triple(apartmentPhoto) },
+  { id: 'shops', icon: 'shop', category: 'renovation', image: shopsPhoto, images: triple(shopsPhoto) },
+  { id: 'offices', icon: 'building', category: 'renovation', image: officePhoto, images: triple(officePhoto) },
+  { id: 'bedroom', icon: 'bed', category: 'renovation', image: bedroomPhoto, images: triple(bedroomPhoto) },
+  { id: 'kitchen', icon: 'kitchen', category: 'renovation', image: kitchenPhoto, images: triple(kitchenPhoto) },
+  { id: 'bathroom', icon: 'bath', category: 'renovation', image: bathroomPhoto, images: triple(bathroomPhoto) },
+  { id: 'living', icon: 'sofa', category: 'renovation', image: livingPhoto, images: triple(livingPhoto) },
   { id: 'landscaping', icon: 'leaf', category: 'renovation' },
-  { id: 'ac', icon: 'ac', category: 'repairs', image: acPhoto },
-  { id: 'electrical', icon: 'bolt', category: 'repairs', image: electricalPhoto },
-  { id: 'handyman', icon: 'wrench', category: 'repairs', image: handymanPhoto },
-  { id: 'plumbing', icon: 'drop', category: 'repairs', image: plumbingPhoto },
-  { id: 'painting', icon: 'roller', category: 'repairs', image: paintingPhoto },
-  { id: 'carpentry', icon: 'hammer', category: 'repairs', image: carpentryPhoto },
-  { id: 'pool', icon: 'pool', category: 'repairs', image: poolPhoto },
+  { id: 'ac', icon: 'ac', category: 'repairs', image: acPhoto, images: triple(acPhoto) },
+  { id: 'electrical', icon: 'bolt', category: 'repairs', image: electricalPhoto, images: triple(electricalPhoto) },
+  { id: 'handyman', icon: 'wrench', category: 'repairs', image: handymanPhoto, images: triple(handymanPhoto) },
+  { id: 'plumbing', icon: 'drop', category: 'repairs', image: plumbingPhoto, images: triple(plumbingPhoto) },
+  { id: 'painting', icon: 'roller', category: 'repairs', image: paintingPhoto, images: triple(paintingPhoto) },
+  { id: 'carpentry', icon: 'hammer', category: 'repairs', image: carpentryPhoto, images: triple(carpentryPhoto) },
+  { id: 'pool', icon: 'pool', category: 'repairs', image: poolPhoto, images: triple(poolPhoto) },
 ]
 
 export const categoryMeta = {
