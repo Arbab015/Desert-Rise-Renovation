@@ -10,12 +10,18 @@ import van3 from '@/assets/images/vans/van-3.jpeg'
 
 const { t } = useI18n()
 const SLIDE_MS = 5000
+const VAN_MS = 3000
 const slides = HERO_SLIDES
 const thumbs = [
   [van1, { objectPosition: '62% 50%' }],
   [van2, {}],
   [van3, {}],
 ].map(([src, style], i) => ({ src, style, caption: t(`hero.pill${i + 1}`) }))
+
+// Van cards: 0 = center, 1 = right, 2 = left
+const front = ref(1)
+const vanPos = (n) => (n - front.value + thumbs.length) % thumbs.length
+let vanTimer
 
 const root = ref(null)
 const i = ref(0)
@@ -41,7 +47,7 @@ const setVideo = (el, n) => {
 const syncVideos = () => {
   videoEls.value.forEach((v, n) => {
     if (!v) return
-    if (n === i.value && !paused.value && !document.hidden) v.play().catch(() => {})
+    if (n === i.value && !paused.value && !document.hidden) v.play().catch(() => { })
     else v.pause()
   })
 }
@@ -134,6 +140,9 @@ onMounted(() => {
   if (root.value) observer.observe(root.value)
   run()
   syncVideos()
+  vanTimer = setInterval(() => {
+    if (!document.hidden) front.value = (front.value + 1) % thumbs.length
+  }, VAN_MS)
   if (HERO_AUDIO) {
     fetch(HERO_AUDIO, { method: 'HEAD' })
       .then((r) => {
@@ -146,11 +155,12 @@ onMounted(() => {
             syncSound()
           })
       })
-      .catch(() => {})
+      .catch(() => { })
   }
 })
 onBeforeUnmount(() => {
   clearTimeout(timer)
+  clearInterval(vanTimer)
   document.removeEventListener('visibilitychange', onVisibility)
   observer?.disconnect()
   unbindUnlock()
@@ -164,9 +174,9 @@ onBeforeUnmount(() => {
         <div class="rule" aria-hidden="true" />
         <h1>{{ $t('hero.h1') }}</h1>
         <p class="lead">{{ $t('hero.lead') }}</p>
-                <div class="chips">
-                  <span v-for="n in 3" :key="n">{{ $t(`hero.pill${n}`) }}</span>
-                </div>
+        <div class="chips">
+          <span v-for="n in 3" :key="n">{{ $t(`hero.pill${n}`) }}</span>
+        </div>
         <div class="cta">
           <RouterLink :to="{ path: '/', hash: '#contact' }" class="gold">
             {{ $t('hero.ctaPrimary') }}
@@ -180,48 +190,18 @@ onBeforeUnmount(() => {
 
       <div class="media" :class="{ paused }" data-v="5">
         <div class="frame">
-          <div
-            class="stage"
-            role="region"
-            aria-roledescription="carousel"
-            aria-label="Dubai skyline"
-          >
-            <video
-              v-for="(s, n) in slides"
-              :key="s.src"
-              :ref="(el) => setVideo(el, n)"
-              class="slide"
-              :class="{ on: n === i }"
-              :src="s.src"
-              :poster="s.poster"
-              :preload="n === i || n === (i + 1) % slides.length ? 'auto' : 'none'"
-              muted
-              playsinline
-              loop
-              :aria-label="$t('hero.goTo', { n: n + 1 })"
-              @canplay="onCanplay(n)"
-              @ended="onEnded(n)"
-              @error="onError(n)"
-            />
-            <audio
-              v-if="HERO_AUDIO && hasAudio"
-              ref="audio"
-              :src="HERO_AUDIO"
-              loop
-              preload="none"
-            />
+          <div class="stage" role="region" aria-roledescription="carousel" aria-label="Dubai skyline">
+            <video v-for="(s, n) in slides" :key="s.src" :ref="(el) => setVideo(el, n)" class="slide"
+              :class="{ on: n === i }" :src="s.src" :poster="s.poster"
+              :preload="n === i || n === (i + 1) % slides.length ? 'auto' : 'none'" muted playsinline loop
+              :aria-label="$t('hero.goTo', { n: n + 1 })" @canplay="onCanplay(n)" @ended="onEnded(n)"
+              @error="onError(n)" />
+            <audio v-if="HERO_AUDIO && hasAudio" ref="audio" :src="HERO_AUDIO" loop preload="none" />
             <span class="badge">{{ $t('hero.badge') }}</span>
             <div class="bar">
               <div class="segs">
-                <button
-                  v-for="(_, n) in slides"
-                  :key="n"
-                  :ref="(el) => setSeg(el, n)"
-                  class="seg"
-                  :class="{ done: n < i, cur: n === i }"
-                  :aria-label="$t('hero.goTo', { n: n + 1 })"
-                  @click="go(n)"
-                >
+                <button v-for="(_, n) in slides" :key="n" :ref="(el) => setSeg(el, n)" class="seg"
+                  :class="{ done: n < i, cur: n === i }" :aria-label="$t('hero.goTo', { n: n + 1 })" @click="go(n)">
                   <i />
                 </button>
               </div>
@@ -229,23 +209,14 @@ onBeforeUnmount(() => {
                 <button class="ctl" :aria-label="$t('hero.prev')" @click="go(i - 1)">
                   <AppIcon name="prev" :size="16" class="flip-rtl" />
                 </button>
-                <button
-                  class="ctl"
-                  :aria-label="paused ? $t('hero.play') : $t('hero.pause')"
-                  @click="toggle"
-                >
+                <button class="ctl" :aria-label="paused ? $t('hero.play') : $t('hero.pause')" @click="toggle">
                   <AppIcon :name="paused ? 'play' : 'pause'" :size="16" />
                 </button>
                 <button class="ctl" :aria-label="$t('hero.next')" @click="go(i + 1)">
                   <AppIcon name="next" :size="16" class="flip-rtl" />
                 </button>
-                <button
-                  class="ctl sound"
-                  :class="{ on: !muted }"
-                  :aria-label="muted ? $t('hero.unmute') : $t('hero.mute')"
-                  :aria-pressed="!muted"
-                  @click="toggleSound"
-                >
+                <button class="ctl sound" :class="{ on: !muted }"
+                  :aria-label="muted ? $t('hero.unmute') : $t('hero.mute')" :aria-pressed="!muted" @click="toggleSound">
                   <AppIcon :name="muted ? 'mute' : 'volume'" :size="16" />
                 </button>
               </div>
@@ -253,9 +224,10 @@ onBeforeUnmount(() => {
           </div>
         </div>
         <div class="vans">
-          <figure v-for="(v, n) in thumbs" :key="n" class="tv">
-            <img :src="v.src" :alt="v.caption" :style="v.style" />
-            <!--            <figcaption>{{ v.captidon }}</figcaption>-->
+          <figure v-for="(v, n) in thumbs" :key="n" class="tv" :class="`pos-${vanPos(n)}`">
+            <div class="card">
+              <img :src="v.src" :alt="v.caption" :style="v.style" />
+            </div>
           </figure>
         </div>
       </div>
@@ -269,10 +241,11 @@ onBeforeUnmount(() => {
   max-width: 1258px;
   padding-inline: 40px;
   padding-block: 64px 56px;
-  grid-template-columns: 1fr 581px;
+  grid-template-columns: minmax(0, 1fr) 581px;
   gap: 56px;
   align-items: start;
 }
+
 .rule {
   width: 64px;
   height: 4px;
@@ -280,11 +253,13 @@ onBeforeUnmount(() => {
   border-radius: 4px;
   background: linear-gradient(90deg, var(--ink), var(--gold2));
 }
+
 .hero-copy h1 {
   margin: 0 0 28px;
   font: 700 clamp(40px, 4.8vw, 60px) / 1.02 var(--font-display);
   letter-spacing: -0.01em;
 }
+
 .lead {
   max-width: 30em;
   margin: 0 0 28px;
@@ -292,12 +267,14 @@ onBeforeUnmount(() => {
   font-size: 18px;
   line-height: 1.75;
 }
+
 .chips {
   display: flex;
   gap: 12px;
   flex-wrap: wrap;
   margin-bottom: 34px;
 }
+
 .chips span {
   padding: 9px 16px;
   border: 1px solid var(--line);
@@ -306,16 +283,19 @@ onBeforeUnmount(() => {
   font-size: 14px;
   font-weight: 500;
 }
+
 .cta {
   display: flex;
   gap: 14px;
   flex-wrap: wrap;
 }
+
 .cta a {
   display: inline-block;
   border-radius: 999px;
   text-decoration: none;
 }
+
 .cta .gold {
   display: inline-flex;
   align-items: center;
@@ -327,6 +307,7 @@ onBeforeUnmount(() => {
   font-weight: 600;
   box-shadow: 0 12px 24px -10px rgba(184, 146, 58, 0.7);
 }
+
 .cta .ghost {
   padding: 15px 26px;
   border: 1.5px solid var(--ink);
@@ -334,27 +315,28 @@ onBeforeUnmount(() => {
   font-size: 17px;
   font-weight: 600;
 }
+
 .media {
   --r: 28px;
   position: relative;
   width: 100%;
   container-type: inline-size;
 }
+
 .frame {
   position: relative;
   overflow: hidden;
   border-radius: var(--r);
   background: #cfe0f0;
-  aspect-ratio: 581/390;
+  aspect-ratio: 581/372;
   box-shadow: 0 24px 48px -20px rgba(11, 31, 51, 0.35);
 }
-.media[data-v='5'] .frame {
-  aspect-ratio: 581/372;
-}
+
 .stage {
   position: absolute;
   inset: 0;
 }
+
 .slide {
   position: absolute;
   inset: 0;
@@ -364,9 +346,11 @@ onBeforeUnmount(() => {
   opacity: 0;
   transition: opacity 0.6s;
 }
+
 .slide.on {
   opacity: 1;
 }
+
 .badge {
   position: absolute;
   z-index: 2;
@@ -383,23 +367,29 @@ onBeforeUnmount(() => {
   font-weight: 600;
   box-shadow: 0 6px 16px -6px rgba(11, 31, 51, 0.35);
 }
+
 .bar {
   position: absolute;
   z-index: 2;
-  left: 20px;
-  right: 20px;
-  bottom: 0;
+  left: 32px;
+  bottom: calc(7.5cqw + 22px);
   display: flex;
+  height: 38px;
   align-items: center;
-  gap: 16px;
-  padding: 44px 20px 18px;
-  background: linear-gradient(to top, rgba(11, 31, 51, 0.62), transparent);
+  gap: 14px;
+  padding: 0 6px 0 18px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 999px;
+  background: rgba(11, 31, 51, 0.3);
+  backdrop-filter: blur(4px);
 }
+
 .segs {
   display: flex;
-  flex: 1;
+  width: 110px;
   gap: 6px;
 }
+
 .seg {
   position: relative;
   flex: 1;
@@ -411,188 +401,243 @@ onBeforeUnmount(() => {
   overflow: hidden;
   cursor: pointer;
 }
+
 .seg i {
   display: block;
   width: 0;
   height: 100%;
   background: linear-gradient(90deg, var(--goldd), var(--gold2));
 }
+
 .seg.done i {
   width: 100%;
 }
+
 .seg.cur i {
   animation: fill 5s linear forwards;
 }
+
 .media.paused .seg.cur i {
   animation-play-state: paused;
 }
+
 @keyframes fill {
   to {
     width: 100%;
   }
 }
+
 .btns {
   display: flex;
   gap: 8px;
 }
+
 .ctl {
   display: grid;
-  width: 36px;
-  height: 36px;
+  width: 28px;
+  height: 28px;
   place-items: center;
   padding: 0;
-  border: 1px solid rgba(255, 255, 255, 0.55);
+  border: 0;
   border-radius: 50%;
-  background: rgba(11, 31, 51, 0.4);
-  backdrop-filter: blur(6px);
+  background: rgba(255, 255, 255, 0.16);
   color: #fff;
   cursor: pointer;
 }
+
 .ctl:hover {
-  background: rgba(11, 31, 51, 0.7);
-}
-.ctl.sound.on {
-  border-color: var(--gold2);
-  background: rgba(217, 176, 74, 0.85);
-  color: var(--blk);
-}
-.media[data-v='5'] .bar {
-  top: auto;
-  left: 32px;
-  right: auto;
-  bottom: calc(7.5cqw + 22px);
-  height: 38px;
-  gap: 14px;
-  padding: 0 6px 0 18px;
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  border-radius: 999px;
-  background: rgba(11, 31, 51, 0.3);
-  backdrop-filter: blur(4px);
-}
-.media[data-v='5'] .segs {
-  flex: none;
-  width: 110px;
-}
-.media[data-v='5'] .ctl {
-  width: 28px;
-  height: 28px;
-  border: 0;
-  background: rgba(255, 255, 255, 0.16);
-  backdrop-filter: none;
-}
-.media[data-v='5'] .ctl:hover {
   background: rgba(255, 255, 255, 0.3);
 }
-.media[data-v='5'] .ctl.sound.on {
+
+.ctl.sound.on {
   background: var(--gold2);
   color: var(--blk);
 }
+
+/* Classic van stack: sides sit 10% under the center card */
 .vans {
-  display: grid;
-  gap: 14px;
-}
-.tv {
-  margin: 0;
-  overflow: hidden;
-  border: 3px solid var(--sf);
-  border-radius: 18px;
-  background: var(--sf);
-  box-shadow:
-    0 10px 24px -12px rgba(11, 31, 51, 0.3),
-    0 0 0 1px var(--line);
-}
-.tv img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-.tv figcaption {
-  display: none;
-}
-.media[data-v='5'] .vans {
   position: relative;
   z-index: 3;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 16px;
-  margin: -7.5% 0 26px;
-  padding: 0 32px;
+  aspect-ratio: 100 / 47;
+  margin: -7.5% 32px 26px;
+  perspective: 900px;
 }
-.media[data-v='5'] .tv {
-  display: flex;
-  flex-direction: column;
-  border: 6px solid var(--sf);
-  border-radius: 10px;
+
+.tv {
+  position: absolute;
+  top: 0;
+  left: 32%;
+  width: 36%;
   aspect-ratio: 4/5;
+  margin: 0;
+  transition:
+    transform 0.8s cubic-bezier(0.4, 0, 0.2, 1),
+    filter 0.8s;
+}
+
+.tv.pos-0 {
+  z-index: 3;
+  transform: translateX(0) scale(1);
+}
+
+.tv.pos-1 {
+  z-index: 1;
+  transform: translateX(86%) scale(0.9);
+  filter: blur(2px) brightness(0.92);
+}
+
+.tv.pos-2 {
+  z-index: 1;
+  transform: translateX(-86%) scale(0.9);
+  filter: blur(2px) brightness(0.92);
+}
+
+.card {
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  padding: 6px;
+  /* border: 1px solid var(--gold2); */
+  border-radius: 10px;
+  background: var(--sf);
   box-shadow:
     0 18px 30px -14px rgba(11, 31, 51, 0.5),
     0 2px 6px rgba(11, 31, 51, 0.12);
-  transition: transform 0.25s;
 }
-.media[data-v='5'] .tv img {
-  flex: 1;
-  min-height: 0;
-  height: auto;
-  border-radius: 4px;
+
+.tv.pos-0 .card {
+  animation: flip 0.9s ease-in-out;
 }
-.media[data-v='5'] .tv figcaption {
+
+.card img {
   display: block;
-  flex: none;
-  padding: 9px 0 5px;
-  color: var(--ink);
-  font-size: 12.5px;
-  font-weight: 600;
-  text-align: center;
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  border: 1px solid var(--gold2);
+  border-radius: 5px;
+  object-fit: cover;
 }
-.media[data-v='5'] .tv:nth-child(1) {
-  transform: rotate(-3deg);
+
+@keyframes flip {
+  from {
+    transform: rotateY(0);
+  }
+
+  to {
+    transform: rotateY(360deg);
+  }
 }
-.media[data-v='5'] .tv:nth-child(2) {
-  transform: rotate(1.5deg) translateY(10px);
-}
-.media[data-v='5'] .tv:nth-child(3) {
-  transform: rotate(-2deg);
-}
-.media[data-v='5'] .tv:hover {
-  transform: rotate(0) translateY(-6px);
-}
+
 @media (max-width: 1000px) {
   .hero-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 40px;
   }
+
   .hero-copy h1 {
     font-size: 48px;
   }
+
   .media {
     max-width: 581px;
+    justify-self: center;
   }
 }
+
 @media (max-width: 640px) {
   .hero-grid {
     padding-inline: 20px;
+    padding-block: 36px 32px;
+    gap: 30px;
   }
+
   .hero-copy h1 {
-    font-size: 40px;
+    margin-bottom: 18px;
+    font-size: clamp(30px, 10vw, 40px);
   }
-  .media[data-v='5'] .vans {
+
+  .lead {
+    margin-bottom: 20px;
+    font-size: 16px;
+  }
+
+  .chips {
     gap: 8px;
-    padding: 0 16px;
+    margin-bottom: 22px;
   }
-  .media[data-v='5'] .tv {
-    border-width: 4px;
+
+  .chips span {
+    padding: 7px 12px;
+    font-size: 12.5px;
   }
-  .media[data-v='5'] .tv figcaption {
-    padding-top: 6px;
-    font-size: 10.5px;
+
+  .cta {
+    gap: 8px;
   }
-  .media[data-v='5'] .bar {
+
+  .cta .gold {
+    gap: 6px;
+    padding: 10px 16px;
+    font-size: 13.5px;
+  }
+
+  .cta .ghost {
+    padding: 9px 15px;
+    font-size: 13.5px;
+  }
+
+  .cta .gold :deep(svg) {
+    width: 14px;
+    height: 14px;
+  }
+
+  .badge {
+    top: 12px;
+    inset-inline-end: 12px;
+    height: 30px;
+    padding: 0 11px;
+    font-size: 11px;
+  }
+
+  .vans {
+    margin-inline: 12px;
+  }
+
+  .card {
+    padding: 4px;
+  }
+
+  .bar {
     left: 16px;
   }
 }
+
+@media (max-width: 420px) {
+  .bar {
+    left: 10px;
+    gap: 8px;
+    padding-left: 12px;
+  }
+
+  .segs {
+    width: 56px;
+  }
+
+  .btns {
+    gap: 5px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .slide {
+
+  .slide,
+  .tv {
     transition: none;
+  }
+
+  .tv.pos-0 .card {
+    animation: none;
   }
 }
 </style>

@@ -1,6 +1,6 @@
 <script setup>
-import { ref, onMounted, onBeforeUnmount, watch } from 'vue'
-import { RouterLink, useRoute, useRouter } from 'vue-router'
+import { ref, onMounted, onBeforeUnmount, watch, nextTick } from 'vue'
+import { RouterLink, useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import AppIcon from '@/components/ui/AppIcon.vue'
 import DropdownMenu from '@/components/ui/DropdownMenu.vue'
@@ -12,11 +12,13 @@ import logoLight from '@/assets/images/logo-light.png'
 
 const { locale } = useI18n()
 const route = useRoute()
-const router = useRouter()
 const { theme, toggleTheme } = useTheme()
 const menuOpen = ref(false)
 const scrolled = ref(false)
 const activeId = ref('home')
+// Changing this key re-creates the dropdowns, so they always start closed
+const dropdownKey = ref(0)
+let activeTimer
 
 const languages = [
   { code: 'en', label: 'English' },
@@ -34,12 +36,15 @@ const after = [
 const sectionIds = ['home', 'about', 'services', 'team', 'process', 'clients', 'reviews', 'contact']
 
 function updateActive() {
-  scrolled.value = scrollY > 10
+  scrolled.value = window.scrollY > 10
   if (route.name === 'service-detail') {
     activeId.value = 'services'
     return
   }
-  if (route.path !== '/') return
+  if (route.path !== '/') {
+    activeId.value = ''
+    return
+  }
   const offset = 130
   let current = 'home'
   for (const id of sectionIds) {
@@ -50,25 +55,43 @@ function updateActive() {
   activeId.value = current
 }
 
+function closeMenus() {
+  menuOpen.value = false
+  document.activeElement?.blur()
+  dropdownKey.value++
+}
+
+const onKeydown = (e) => {
+  if (e.key === 'Escape') closeMenus()
+}
+
 onMounted(() => {
   updateActive()
-  addEventListener('scroll', updateActive, { passive: true })
+  window.addEventListener('scroll', updateActive, { passive: true })
+  window.addEventListener('keydown', onKeydown)
 })
-onBeforeUnmount(() => removeEventListener('scroll', updateActive))
+onBeforeUnmount(() => {
+  clearTimeout(activeTimer)
+  window.removeEventListener('scroll', updateActive)
+  window.removeEventListener('keydown', onKeydown)
+})
+
+// Close everything whenever the page, hash or query changes
 watch(
-  () => [route.name, route.path, route.hash],
+  () => route.fullPath,
   () => {
-    if (route.name === 'service-detail') activeId.value = 'services'
-    else setTimeout(updateActive, 60)
+    closeMenus()
+    clearTimeout(activeTimer)
+    nextTick(() => {
+      activeTimer = setTimeout(updateActive, 60)
+    })
   },
-  { immediate: true },
 )
 
 const isActive = (hash) => activeId.value === hash.replace('#', '')
-const pickService = (s, close) => {
-  menuOpen.value = false
+const pickService = (close) => {
   close()
-  router.push(`/services/${s.id}`)
+  closeMenus()
 }
 const pickLanguage = (code, close) => {
   setLocale(code)
@@ -77,95 +100,52 @@ const pickLanguage = (code, close) => {
 </script>
 
 <template>
-  <header
-    class="sticky top-0 z-50 border-b border-line bg-surface/95 backdrop-blur-md transition-shadow duration-300"
-    :class="{ 'shadow-soft': scrolled }"
-  >
+  <header class="sticky top-0 z-50 border-b border-line bg-surface/95 backdrop-blur-md transition-shadow duration-300"
+    :class="{ 'shadow-soft': scrolled }">
     <div class="container-x flex h-[72px] items-center gap-4">
-      <RouterLink
-        :to="{ path: '/', hash: '#home' }"
-        class="flex items-center gap-2.5"
-        @click="menuOpen = false"
-      >
+      <RouterLink :to="{ path: '/', hash: '#home' }" class="flex items-center gap-2.5" @click="closeMenus">
         <img :src="theme === 'dark' ? logoLight : logo" alt="DRR logo" class="brand-logo" />
       </RouterLink>
 
       <nav
         class="flex items-center gap-1 lg:mx-auto max-lg:fixed max-lg:inset-x-0 max-lg:top-[72px] max-lg:max-h-[calc(100vh-72px)] max-lg:flex-col max-lg:items-stretch max-lg:overflow-auto max-lg:border-b max-lg:border-line max-lg:bg-surface max-lg:p-5"
-        :class="{ 'max-lg:hidden': !menuOpen }"
-        aria-label="Primary"
-      >
-        <RouterLink
-          v-for="[key, hash] in before"
-          :key="key"
-          :to="{ path: '/', hash }"
-          class="nav-link"
-          :class="{ active: isActive(hash) }"
-          @click="menuOpen = false"
-          >{{ $t(`nav.${key}`) }}</RouterLink
-        >
+        :class="{ 'max-lg:hidden': !menuOpen }" aria-label="Primary">
+        <RouterLink v-for="[key, hash] in before" :key="key" :to="{ path: '/', hash }" class="nav-link"
+          :class="{ active: isActive(hash) }" @click="closeMenus">{{ $t(`nav.${key}`) }}</RouterLink>
 
-        <DropdownMenu max-height="320px">
+        <DropdownMenu :key="`services-${dropdownKey}`" max-height="320px">
           <template #trigger="{ open, toggle }">
-            <button
-              class="nav-link flex w-full items-center justify-between gap-1.5"
-              :class="{ active: isActive('#services') }"
-              :aria-expanded="open"
-              aria-haspopup="true"
-              @click.stop="toggle"
-            >
+            <button class="nav-link flex w-full items-center justify-between gap-1.5"
+              :class="{ active: isActive('#services') }" :aria-expanded="open" aria-haspopup="true"
+              @click.stop="toggle">
               {{ $t('nav.services') }}
-              <AppIcon
-                name="chevron"
-                :size="14"
-                class="transition-transform duration-300"
-                :class="{ 'rotate-180': open }"
-              />
+              <AppIcon name="chevron" :size="14" class="transition-transform duration-300"
+                :class="{ 'rotate-180': open }" />
             </button>
           </template>
           <template #default="{ close }">
-            <RouterLink
-              v-for="s in services"
-              :key="s.id"
-              :to="`/services/${s.id}`"
-              class="dd-item"
-              @click="pickService(s, close)"
-            >
+            <RouterLink v-for="s in services" :key="s.id" :to="`/services/${s.id}`" class="dd-item"
+              @click="pickService(close)">
               {{ $t(`services.items.${s.id}.name`) }}
             </RouterLink>
           </template>
         </DropdownMenu>
 
-        <RouterLink
-          v-for="[key, hash] in after"
-          :key="key"
-          :to="{ path: '/', hash }"
-          class="nav-link"
-          :class="{ active: isActive(hash) }"
-          @click="menuOpen = false"
-          >{{ $t(`nav.${key}`) }}</RouterLink
-        >
+        <RouterLink v-for="[key, hash] in after" :key="key" :to="{ path: '/', hash }" class="nav-link"
+          :class="{ active: isActive(hash) }" @click="closeMenus">{{ $t(`nav.${key}`) }}</RouterLink>
       </nav>
 
       <div class="ms-auto flex items-center gap-2 lg:ms-0">
-        <DropdownMenu align="end">
+        <DropdownMenu :key="`lang-${dropdownKey}`" align="end">
           <template #trigger="{ toggle }">
-            <button
-              class="icon-btn compact-btn gap-1 font-semibold"
-              :aria-label="$t('nav.language')"
-              @click.stop="toggle"
-            >
+            <button class="icon-btn compact-btn gap-1 font-semibold" :aria-label="$t('nav.language')"
+              @click.stop="toggle">
               <AppIcon name="globe" :size="14" /> {{ locale.toUpperCase() }}
             </button>
           </template>
           <template #default="{ close }">
-            <button
-              v-for="l in languages"
-              :key="l.code"
-              class="dd-item w-full text-start"
-              :class="{ 'font-semibold text-gold-dark': locale === l.code }"
-              @click="pickLanguage(l.code, close)"
-            >
+            <button v-for="l in languages" :key="l.code" class="dd-item w-full text-start"
+              :class="{ 'font-semibold text-gold-dark': locale === l.code }" @click="pickLanguage(l.code, close)">
               {{ l.label }}
             </button>
           </template>
@@ -174,18 +154,11 @@ const pickLanguage = (code, close) => {
         <button class="icon-btn compact-btn" :aria-label="$t('nav.theme')" @click="toggleTheme">
           <AppIcon :name="theme === 'dark' ? 'sun' : 'moon'" :size="16" />
         </button>
-        <RouterLink
-          :to="{ path: '/', hash: '#contact' }"
-          class="btn btn-gold header-cta max-sm:hidden"
-          @click="menuOpen = false"
-          >{{ $t('nav.talk') }}</RouterLink
-        >
-        <button
-          class="icon-btn mobile-toggle lg:hidden"
-          :aria-label="$t('nav.menu')"
-          :aria-expanded="menuOpen"
-          @click.stop="menuOpen = !menuOpen"
-        >
+        <RouterLink :to="{ path: '/', hash: '#contact' }" class="btn btn-gold header-cta max-sm:hidden"
+          @click="closeMenus">{{
+            $t('nav.talk') }}</RouterLink>
+        <button class="icon-btn mobile-toggle lg:hidden" :aria-label="$t('nav.menu')" :aria-expanded="menuOpen"
+          @click.stop="menuOpen = !menuOpen">
           <AppIcon :name="menuOpen ? 'close' : 'menu'" :size="20" />
         </button>
       </div>
@@ -197,6 +170,7 @@ const pickLanguage = (code, close) => {
 header {
   --nav-accent: #ffb703;
 }
+
 .brand-logo {
   display: block;
   width: auto;
@@ -204,9 +178,11 @@ header {
   max-width: min(320px, 56vw);
   object-fit: contain;
 }
+
 :global([data-theme='dark'] header) {
   --nav-accent: var(--gold2);
 }
+
 .nav-link {
   position: relative;
   padding: 10px 12px;
@@ -219,11 +195,13 @@ header {
   cursor: pointer;
   transition: color 0.25s;
 }
+
 .nav-link:hover,
 .nav-link.active,
 .nav-link:focus-visible {
   color: var(--nav-accent);
 }
+
 .nav-link::after {
   content: '';
   position: absolute;
@@ -235,23 +213,17 @@ header {
   transform-origin: left;
   transition: transform 0.3s;
 }
+
 [dir='rtl'] .nav-link::after {
   transform-origin: right;
 }
+
 .nav-link:hover::after,
 .nav-link.active::after,
 .nav-link:focus-visible::after {
   transform: scaleX(1);
 }
-.brand-name {
-  color: var(--ink);
-}
-.brand-tagline {
-  color: #b8860b;
-}
-:global([data-theme='dark'] .brand-tagline) {
-  color: var(--gold2);
-}
+
 .icon-btn {
   display: inline-flex;
   height: 40px;
@@ -265,17 +237,20 @@ header {
   cursor: pointer;
   transition: 0.25s;
 }
+
 .icon-btn:hover {
   border-color: var(--nav-accent);
   color: var(--nav-accent);
   transform: translateY(-2px);
 }
+
 .compact-btn {
   height: 32px;
   min-width: 32px;
   padding-inline: 10px;
   font-size: 12px;
 }
+
 .btn.btn-gold.header-cta {
   border-radius: 999px;
   padding: 10px 20px;
@@ -286,35 +261,41 @@ header {
   font-size: 12px;
   font-weight: 600;
 }
+
 .btn.btn-gold.header-cta:hover {
   background: var(--blk);
   color: #fff;
   transform: none;
   box-shadow: none;
 }
+
 .mobile-toggle {
   display: none;
   background: var(--nav-accent);
   border-color: var(--nav-accent);
   color: #fff;
 }
+
 .mobile-toggle:hover {
   background: var(--blk);
   border-color: var(--blk);
   color: #fff;
   transform: none;
 }
+
 @media (max-width: 1023px) {
   .mobile-toggle {
     display: inline-flex;
   }
 }
+
 @media (max-width: 575px) {
   .brand-logo {
     height: 50px;
     max-width: 62vw;
   }
 }
+
 .dd-item {
   display: block;
   width: 100%;
@@ -333,6 +314,7 @@ header {
     color 0.2s,
     background 0.2s;
 }
+
 .dd-item:hover,
 .dd-item:focus-visible {
   background: transparent;
