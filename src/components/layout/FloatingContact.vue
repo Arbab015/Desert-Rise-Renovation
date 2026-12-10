@@ -119,7 +119,7 @@ function scrollToTop() {
   outline: 2px solid var(--gold);
   outline-offset: 4px;
 }
-:global([data-theme='dark']) .dock-toggle {
+:global([data-theme='dark'] .dock-toggle) {
   color: #14110a;
   border-color: rgba(245, 221, 145, 0.45);
   box-shadow:
@@ -127,7 +127,7 @@ function scrollToTop() {
     0 0 0 1px rgba(245, 221, 145, 0.12),
     inset 0 1px 0 rgba(255, 255, 255, 0.45);
 }
-:global([data-theme='dark']) .dock-toggle:hover {
+:global([data-theme='dark'] .dock-toggle:hover) {
   box-shadow:
     0 0 0 6px rgba(217, 176, 74, 0.18),
     0 20px 38px -10px rgba(0, 0, 0, 0.72),
@@ -227,7 +227,7 @@ function scrollToTop() {
   border-color: var(--gold);
   filter: none;
 }
-:global([dir='rtl']) .dock-action {
+:global([dir='rtl'] .dock-action) {
   transform-origin: 0 50%;
 }
 

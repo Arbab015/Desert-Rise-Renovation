@@ -369,7 +369,7 @@ function submit() {
   text-transform: uppercase;
   color: var(--gold-dark);
 }
-:global([data-theme='dark']) .form-tag {
+:global([data-theme='dark'] .form-tag) {
   color: var(--gold-light);
 }
 .form-heading {
@@ -462,7 +462,7 @@ function submit() {
   text-transform: uppercase;
   color: var(--gold-dark);
 }
-:global([data-theme='dark']) .map-tag {
+:global([data-theme='dark'] .map-tag) {
   color: var(--gold-light);
 }
 .map-heading {
@@ -508,7 +508,7 @@ function submit() {
   transform: translateY(-2px);
   box-shadow: 0 14px 28px -18px #b45309;
 }
-:global([data-theme='dark']) .map-btn:hover {
+:global([data-theme='dark'] .map-btn:hover) {
   color: #fbbf24;
 }
 .map-box {
@@ -517,7 +517,7 @@ function submit() {
   min-height: 400px;
   background: #eef2f6;
 }
-:global([data-theme='dark']) .map-box {
+:global([data-theme='dark'] .map-box) {
   background: #1a2333;
 }
 .map-label {
@@ -538,7 +538,7 @@ function submit() {
   font-weight: 700;
   backdrop-filter: blur(8px);
 }
-:global([dir='rtl']) .map-label {
+:global([dir='rtl'] .map-label) {
   right: auto;
   left: 18px;
 }
@@ -586,7 +586,7 @@ function submit() {
     top: 14px;
     right: 14px;
   }
-  :global([dir='rtl']) .map-label {
+  :global([dir='rtl'] .map-label) {
     left: 14px;
   }
 }

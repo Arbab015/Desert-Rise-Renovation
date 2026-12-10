@@ -67,9 +67,15 @@ onMounted(async () => {
   animation: fill 1.5s ease-out forwards;
 }
 p {
-  font-size: 13px;
-  letter-spacing: 0.2em;
+  width: 320px;
+  max-width: 82vw;
+  margin: 0;
+  font-size: clamp(11px, 2.6vw, 13px);
+  letter-spacing: 0.16em;
   text-transform: uppercase;
+  text-align: center;
+  line-height: 1.7;
+  text-wrap: balance;
 }
 @keyframes breathe {
   50% {

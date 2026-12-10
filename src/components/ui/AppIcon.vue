@@ -8,7 +8,7 @@ const props = defineProps({
   stroke: { type: Number, default: 1.8 },
 })
 const markup = computed(() => icons[props.name] ?? '')
-const filled = computed(() => props.name === 'whatsapp')
+const filled = computed(() => props.name === 'whatsapp' || props.name === 'tiktok')
 </script>
 
 <template>

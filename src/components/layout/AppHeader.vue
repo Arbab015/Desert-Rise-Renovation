@@ -204,7 +204,7 @@ header {
   max-width: min(320px, 56vw);
   object-fit: contain;
 }
-:global([data-theme='dark']) header {
+:global([data-theme='dark'] header) {
   --nav-accent: var(--gold2);
 }
 .nav-link {
@@ -249,7 +249,7 @@ header {
 .brand-tagline {
   color: #b8860b;
 }
-:global([data-theme='dark']) .brand-tagline {
+:global([data-theme='dark'] .brand-tagline) {
   color: var(--gold2);
 }
 .icon-btn {

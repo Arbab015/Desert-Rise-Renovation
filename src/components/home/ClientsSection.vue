@@ -55,6 +55,7 @@ const REPEAT = 4
               v-for="c in clients"
               :key="`${m}-${c.key}`"
               class="logo-item"
+              :class="c.fit"
               :href="c.href"
               target="_blank"
               rel="noopener noreferrer"
@@ -174,6 +175,19 @@ const REPEAT = 4
   filter: none;
   opacity: 1;
 }
+:global([data-theme='dark'] .logo-item.contain .logo-media) {
+  width: fit-content;
+  height: auto;
+  margin-inline: auto;
+  padding: 12px 18px;
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 16px 30px -18px rgba(0, 0, 0, 0.7);
+}
+:global([data-theme='dark'] .logo-item.contain .client-logo) {
+  filter: none;
+  opacity: 1;
+}
 .client-name {
   color: var(--ink);
   font-size: 15px;
@@ -187,10 +201,10 @@ const REPEAT = 4
 .logo-item:hover .client-name {
   color: var(--gold-dark);
 }
-:global([data-theme='dark']) .logo-item:hover .client-name {
+:global([data-theme='dark'] .logo-item:hover .client-name) {
   color: var(--gold-light);
 }
-:global([dir='rtl']) .logo-track {
+:global([dir='rtl'] .logo-track) {
   animation-direction: reverse;
 }
 

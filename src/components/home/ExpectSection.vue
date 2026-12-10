@@ -61,6 +61,13 @@ const items = [
   background: linear-gradient(135deg, var(--blk2), var(--blk));
   color: var(--gold2);
 }
+:global([data-theme='dark'] .tile-night) {
+  background: linear-gradient(135deg, #1b2a4d 0%, #0b1322 100%);
+  color: var(--gold2);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--gold) 45%, transparent),
+    0 12px 22px -10px rgba(0, 0, 0, 0.6);
+}
 .tile-gold {
   background: linear-gradient(135deg, var(--goldd), var(--gold2));
   color: var(--blk);

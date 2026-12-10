@@ -312,7 +312,7 @@ onBeforeUnmount(() => {
   color: var(--gold-dark);
   background: color-mix(in srgb, var(--gold) 12%, transparent);
 }
-:global([data-theme='dark']) .quote-mark {
+:global([data-theme='dark'] .quote-mark) {
   color: var(--gold-light);
 }
 .rating-row {
@@ -357,7 +357,7 @@ onBeforeUnmount(() => {
   white-space: nowrap;
   box-shadow: 0 6px 14px -12px #16a34a;
 }
-:global([data-theme='dark']) .verified {
+:global([data-theme='dark'] .verified) {
   border-color: color-mix(in srgb, #22c55e 40%, transparent);
   background: color-mix(in srgb, #22c55e 20%, transparent);
   color: #4ade80;
