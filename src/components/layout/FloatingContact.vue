@@ -1,57 +1,64 @@
 <script setup>
-import { ref } from 'vue'
+import { onBeforeUnmount, onMounted, ref } from 'vue'
 import AppIcon from '@/components/ui/AppIcon.vue'
-import { PHONE_MOBILE, PHONE_MOBILE_LABEL, whatsappLink } from '@/constants/site'
+import { chatOpen, closeChat, openChat } from '@/composables/useChat'
 
-const open = ref(false)
-const close = () => (open.value = false)
+const showTop = ref(false)
+const threshold = 360
+
+function onScroll() {
+  showTop.value = window.scrollY > threshold
+}
 
 function scrollToTop() {
-  close()
   window.scrollTo({ top: 0, behavior: 'smooth' })
 }
+
+function toggleChat() {
+  if (chatOpen.value) closeChat()
+  else openChat()
+}
+
+onMounted(() => {
+  onScroll()
+  window.addEventListener('scroll', onScroll, { passive: true })
+})
+
+onBeforeUnmount(() => {
+  window.removeEventListener('scroll', onScroll)
+})
 </script>
 
 <template>
-  <div class="contact-dock" :class="{ open }">
-    <div class="dock-actions" :inert="!open">
+  <div class="contact-dock">
+    <Transition name="dock-pop">
       <button
-        class="dock-action action-top"
+        v-if="showTop && !chatOpen"
+        type="button"
+        class="dock-btn is-top"
         :aria-label="$t('a11y.scrollTop')"
         @click="scrollToTop"
       >
-        <span class="label">{{ $t('dock.top') }}</span>
-        <span class="ico"><AppIcon name="arrowUp" :size="18" /></span>
+        <span class="dock-ico"><AppIcon name="arrowUp" :size="18" /></span>
       </button>
-      <a
-        :href="`tel:${PHONE_MOBILE}`"
-        class="dock-action action-call"
-        :aria-label="$t('a11y.call')"
-        @click="close"
-      >
-        <span class="label" dir="ltr">{{ PHONE_MOBILE_LABEL }}</span>
-        <span class="ico"><AppIcon name="phone" :size="18" /></span>
-      </a>
-      <a
-        :href="whatsappLink()"
-        target="_blank"
-        rel="noopener"
-        class="dock-action action-wa"
-        :aria-label="$t('a11y.whatsapp')"
-        @click="close"
-      >
-        <span class="label">{{ $t('dock.whatsapp') }}</span>
-        <span class="ico"><AppIcon name="whatsapp" :size="20" /></span>
-      </a>
-    </div>
+    </Transition>
 
     <button
-      class="dock-toggle"
-      :aria-expanded="open"
-      :aria-label="$t('a11y.quickContact')"
-      @click="open = !open"
+      type="button"
+      class="dock-btn is-wa"
+      :class="{ 'is-open': chatOpen }"
+      :aria-expanded="chatOpen"
+      :aria-label="chatOpen ? $t('chat.close') : $t('a11y.whatsapp')"
+      @click="toggleChat"
     >
-      <span class="plus"><AppIcon name="plus" :size="30" :stroke="2.4" /></span>
+      <span v-if="!chatOpen" class="wa-badge" aria-hidden="true">1</span>
+      <span class="dock-label wa-label">
+        <span v-if="!chatOpen" class="label-dot" aria-hidden="true" />
+        {{ chatOpen ? $t('chat.close') : $t('dock.needHelp') }}
+      </span>
+      <span class="dock-ico">
+        <AppIcon :name="chatOpen ? 'close' : 'whatsapp'" :size="chatOpen ? 22 : 26" />
+      </span>
     </button>
   </div>
 </template>
@@ -59,176 +66,158 @@ function scrollToTop() {
 <style scoped>
 .contact-dock {
   position: fixed;
-  inset-block-end: 20px;
-  inset-inline-end: 16px;
-  width: 64px;
-  height: 64px;
+  inset-block-end: calc(22px + env(safe-area-inset-bottom, 0px));
+  inset-inline-end: 18px;
   z-index: 60;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
 }
 
-/* Main toggle */
-.dock-toggle {
-  position: absolute;
-  inset: 0;
-  z-index: 3;
+.dock-btn {
+  position: relative;
   display: grid;
   place-items: center;
-  width: 64px;
-  height: 64px;
+  width: 56px;
+  height: 56px;
   padding: 0;
-  border: 1px solid color-mix(in srgb, var(--gold) 55%, #fff);
+  border: 0;
   border-radius: 50%;
   cursor: pointer;
-  color: #111827;
-  background: linear-gradient(145deg, #f3d97a, #d4a634 58%, #b8871f);
-  box-shadow:
-    0 0 0 0 rgba(217, 176, 74, 0),
-    0 14px 30px -10px rgba(168, 131, 42, 0.55),
-    inset 0 1px 0 rgba(255, 255, 255, 0.55);
+  text-decoration: none;
+  color: #fff;
   transition:
-    transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
-    color 0.25s ease,
-    box-shadow 0.35s ease,
+    transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.3s ease,
     filter 0.25s ease;
 }
-.dock-toggle::after {
-  content: '';
-  position: absolute;
-  inset: -2px;
-  border: 2px solid color-mix(in srgb, var(--gold) 70%, transparent);
-  border-radius: inherit;
-  pointer-events: none;
-  animation: dock-ping 2.6s cubic-bezier(0.22, 1, 0.36, 1) 1.5s 3;
+.dock-btn:hover {
+  transform: translateY(-3px) scale(1.05);
+  filter: brightness(1.03);
 }
-.dock-toggle[aria-expanded='true']::after {
-  opacity: 0;
-  animation: none;
+.dock-btn:active {
+  transform: scale(0.94);
 }
-.dock-toggle:hover {
-  transform: translateY(-2px) scale(1.06);
-  filter: saturate(1.05) brightness(1.02);
-  box-shadow:
-    0 0 0 6px rgba(217, 176, 74, 0.16),
-    0 20px 36px -10px rgba(168, 131, 42, 0.6),
-    inset 0 1px 0 rgba(255, 255, 255, 0.7);
-}
-.dock-toggle:active {
-  transform: scale(0.96);
-}
-.dock-toggle:focus-visible {
-  outline: 2px solid var(--gold);
-  outline-offset: 4px;
-}
-:global([data-theme='dark'] .dock-toggle) {
-  color: #14110a;
-  border-color: rgba(245, 221, 145, 0.45);
-  box-shadow:
-    0 14px 30px -10px rgba(0, 0, 0, 0.65),
-    0 0 0 1px rgba(245, 221, 145, 0.12),
-    inset 0 1px 0 rgba(255, 255, 255, 0.45);
-}
-:global([data-theme='dark'] .dock-toggle:hover) {
-  box-shadow:
-    0 0 0 6px rgba(217, 176, 74, 0.18),
-    0 20px 38px -10px rgba(0, 0, 0, 0.72),
-    inset 0 1px 0 rgba(255, 255, 255, 0.6);
-}
-.plus {
-  display: grid;
-  place-items: center;
-  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
-}
-.dock-toggle:hover .plus {
-  transform: rotate(90deg);
-}
-.dock-toggle[aria-expanded='true'] .plus {
-  transform: rotate(45deg);
-}
-.dock-toggle[aria-expanded='true']:hover .plus {
-  transform: rotate(135deg);
+.dock-btn:focus-visible {
+  outline: 2px solid var(--gold2);
+  outline-offset: 3px;
 }
 
-/* Revealed action pills */
-.dock-actions {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
+.dock-ico {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  place-items: center;
 }
-.dock-action {
+
+.is-wa {
+  background: linear-gradient(145deg, #25d366, #128c4b);
+  box-shadow:
+    0 14px 30px -10px rgba(18, 140, 75, 0.65),
+    inset 0 1px 0 rgba(255, 255, 255, 0.4);
+}
+.is-wa:hover {
+  box-shadow:
+    0 18px 36px -10px rgba(18, 140, 75, 0.75),
+    inset 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+.is-wa::before,
+.is-wa::after {
+  content: '';
   position: absolute;
-  inset-inline-end: 0;
-  bottom: 0;
+  border: 2px solid rgba(37, 211, 102, 0.55);
+  border-radius: inherit;
+  pointer-events: none;
+  animation: dock-ping 2.8s cubic-bezier(0.22, 1, 0.36, 1) 1s infinite;
+}
+.is-wa::before {
+  inset: -3px;
+}
+.is-wa::after {
+  inset: -7px;
+  border-color: rgba(37, 211, 102, 0.3);
+  animation-delay: 1.7s;
+}
+.is-wa.is-open::before,
+.is-wa.is-open::after {
+  animation: none;
+  opacity: 0;
+}
+
+.wa-badge {
+  position: absolute;
+  top: -3px;
+  inset-inline-end: -3px;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: #e53935;
+  color: #fff;
+  font-size: 9px;
+  font-weight: 900;
+  line-height: 1;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+  animation: badge-pulse 2s ease-in-out infinite;
+}
+
+.is-top {
+  width: 52px;
+  height: 52px;
+  color: var(--blk);
+  background: #fff;
+  border: 1px solid color-mix(in srgb, var(--gold) 55%, #fff);
+  box-shadow: 0 14px 28px -12px rgba(0, 0, 0, 0.45);
+}
+.is-top:hover {
+  border-color: var(--gold);
+}
+
+.dock-label {
+  position: absolute;
+  inset-inline-end: calc(100% + 12px);
+  top: 50%;
   display: inline-flex;
   align-items: center;
-  gap: 10px;
-  height: 48px;
-  padding-block: 0;
-  padding-inline: 20px 6px;
-  border: 1px solid transparent;
+  gap: 7px;
+  padding: 7px 13px;
   border-radius: 999px;
-  cursor: pointer;
-  white-space: nowrap;
-  color: #fff;
-  font-size: 13.5px;
-  font-weight: 700;
-  box-shadow: 0 16px 32px -16px rgb(0 0 0 / 0.55);
-  opacity: 0;
-  transform: translateY(0) scale(0.4);
-  transform-origin: 100% 50%;
-  pointer-events: none;
-  transition:
-    transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 0.25s ease,
-    background-color 0.25s,
-    color 0.25s,
-    border-color 0.25s,
-    filter 0.25s;
-}
-.ico {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  background: rgb(255 255 255 / 0.18);
-  color: #fff;
-}
-.action-wa {
-  --up: -200px;
-  background-image: linear-gradient(120deg, #128c4b, #25d366);
-}
-.action-call {
-  --up: -140px;
-  background-image: linear-gradient(140deg, #2fb5c9, #0a5088);
-}
-.action-top {
-  --up: -80px;
-  border-color: rgb(6 38 63 / 0.15);
   background: #fff;
-  color: var(--blk);
+  color: #0b1324;
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  box-shadow: 0 10px 24px -10px rgba(0, 0, 0, 0.4);
+  transform: translateY(-50%);
+  pointer-events: none;
 }
-.action-top .ico {
-  background: rgb(6 38 63 / 0.08);
-  color: var(--blk);
+.wa-label {
+  animation: label-bob 2.6s ease-in-out infinite;
 }
-.contact-dock.open .dock-action {
-  opacity: 1;
-  transform: translateY(var(--up)) scale(1);
-  pointer-events: auto;
+.label-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #25d366;
+  box-shadow: 0 0 0 3px rgba(37, 211, 102, 0.18);
 }
-.contact-dock.open .dock-action:hover {
-  transform: translateY(var(--up)) scale(1.04);
+
+.dock-pop-enter-active,
+.dock-pop-leave-active {
+  transition:
+    opacity 0.22s ease,
+    transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
 }
-.dock-action:hover {
-  filter: brightness(1.05);
-}
-.action-top:hover {
-  border-color: var(--gold);
-  filter: none;
-}
-:global([dir='rtl'] .dock-action) {
-  transform-origin: 0 50%;
+.dock-pop-enter-from,
+.dock-pop-leave-to {
+  opacity: 0;
+  transform: translateY(12px) scale(0.82);
 }
 
 @keyframes dock-ping {
@@ -239,44 +228,55 @@ function scrollToTop() {
   70%,
   100% {
     opacity: 0;
-    transform: scale(1.6);
+    transform: scale(1.45);
   }
 }
 
-@media (max-width: 575px) {
+@keyframes label-bob {
+  0%,
+  100% {
+    transform: translateY(-50%);
+  }
+  50% {
+    transform: translateY(calc(-50% - 4px));
+  }
+}
+
+@keyframes badge-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.12);
+  }
+}
+
+@media (max-width: 640px) {
   .contact-dock {
-    inset-block-end: 16px;
+    inset-block-end: calc(16px + env(safe-area-inset-bottom, 0px));
     inset-inline-end: 14px;
-    width: 58px;
-    height: 58px;
+    gap: 8px;
   }
-  .dock-toggle {
-    width: 58px;
-    height: 58px;
+  .dock-btn {
+    width: 52px;
+    height: 52px;
   }
-  .dock-action {
-    height: 44px;
-    font-size: 12.5px;
-    padding-inline: 16px 6px;
-  }
-  .ico {
-    width: 32px;
-    height: 32px;
-  }
-  .action-wa {
-    --up: -180px;
-  }
-  .action-call {
-    --up: -126px;
-  }
-  .action-top {
-    --up: -72px;
+  .dock-label {
+    display: none;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .dock-toggle::after {
+  .is-wa::before,
+  .is-wa::after,
+  .wa-label,
+  .wa-badge {
     animation: none;
+  }
+  .dock-pop-enter-active,
+  .dock-pop-leave-active {
+    transition: opacity 0.2s ease;
   }
 }
 </style>

@@ -15,6 +15,11 @@
     "team": "Team",
     "process": "How we work",
     "reviews": "Reviews",
+    "testimonials": "Testimonials",
+    "ourClients": "Our Clients",
+    "clientReviews": "Client Reviews",
+    "allTestimonials": "All testimonials",
+    "mission": "Our Mission",
     "contact": "Contact",
     "talk": "Let's talk",
     "menu": "Menu",
@@ -60,6 +65,11 @@
     "eyebrow": "Why Desert Rise",
     "heading": "What you can expect from us",
     "lead": "A Dubai technical services company, reachable at any hour.",
+    "metrics": {
+      "availability": "Availability",
+      "projects": "Projects delivered"
+    },
+    "cta": "More about us",
     "items": {
       "available": {
         "title": "Available 24/7",
@@ -85,7 +95,12 @@
         "title": "Fast replies",
         "desc": "Reach us on WhatsApp or phone and get an answer quickly."
       }
-    }
+    },
+    "promiseLabel": "Our promise on every job",
+    "teamCaption": "Our team, ready when you need us.",
+    "projectCaption": "A finished living space",
+    "watchVideo": "Watch video",
+    "closeVideo": "Close video"
   },
   "services": {
     "heading": "Our services",
@@ -367,7 +382,17 @@
       }
     },
     "prev": "Previous",
-    "next": "Next"
+    "next": "Next",
+    "leaveReview": "Leave a review",
+    "modal": {
+      "title": "Leave a review",
+      "lead": "Share your experience with Desert Rise Renovation.",
+      "name": "Your name (optional)",
+      "review": "Your review",
+      "placeholder": "Write your review here...",
+      "submit": "Send on WhatsApp",
+      "cancel": "Cancel"
+    }
   },
   "contact": {
     "heading": "Start your project",
@@ -386,6 +411,7 @@
     "directions": "Get directions",
     "mapTitle": "Desert Rise office location",
     "visitUs": "Visit our office",
+    "address": "M&S Business Center",
     "email": "Email",
     "eyebrow": "Get in touch",
     "phoneLabel": "Phone"
@@ -398,13 +424,64 @@
     "contact": "Contact",
     "whatsapp": "WhatsApp",
     "hours": "Available 24 hours a day, 7 days a week",
-    "copyright": "Â© 2026 Desert Rise Renovation Technical Services L.L.C. All rights reserved.",
-    "tagline": "Dubai, UAE Â· Available 24/7",
-    "followUs": "Follow us"
+    "copyright": "© 2026 Desert Rise Renovation Technical Services L.L.C. All rights reserved.",
+    "tagline": "Dubai, UAE · Available 24/7",
+    "followUs": "Follow us",
+    "legal": "Legal",
+    "terms": "Terms & Conditions",
+    "privacy": "Privacy Policy",
+    "disclaimer": "Disclaimer",
+    "linkedin": "LinkedIn",
+    "developedBy": "Developed by"
   },
   "dock": {
     "whatsapp": "WhatsApp",
+    "waMessage": "Hello Desert Rise, I would like to ask about your renovation and technical services.",
+    "chat": "Chat with us",
+    "needHelp": "Need help? Chat on WhatsApp",
     "top": "Back to top"
+  },
+  "chat": {
+    "title": "Project assistant",
+    "online": "Typically replies instantly",
+    "open": "Chat with us",
+    "close": "Close chat",
+    "restart": "Start over",
+    "welcome": "Hi! I'm the Desert Rise assistant. What can we help you with?",
+    "hint": "Type your message below, or pick a service to get started.",
+    "service": "Great. Which service do you need?",
+    "details": "Tell us briefly what you need. You can skip this if you're not sure.",
+    "location": "Which area or community is the project in?",
+    "timeline": "When would you like to start?",
+    "name": "Last thing: what's your name?",
+    "summary": "Thanks! Here's a summary. Tap the button below to send it to our team on WhatsApp.",
+    "placeholder": "Type your message...",
+    "send": "Send",
+    "skip": "Skip this",
+    "skipped": "Skipped",
+    "sendWhatsApp": "Send on WhatsApp",
+    "startOver": "Start over",
+    "opt": {
+      "renovation": "Renovation & fit-out",
+      "repairs": "Repairs & maintenance",
+      "other": "Something else",
+      "notSure": "Not sure",
+      "asap": "As soon as possible",
+      "thisWeek": "This week",
+      "thisMonth": "This month",
+      "flexible": "I'm flexible",
+      "unspecified": "Not specified"
+    },
+    "msg": {
+      "title": "New project request from the website",
+      "name": "Name",
+      "category": "Type",
+      "service": "Service",
+      "location": "Area",
+      "timeline": "Start",
+      "details": "Details",
+      "footer": "Sent from the Desert Rise website"
+    }
   },
   "a11y": {
     "quickContact": "Quick contact",
@@ -414,6 +491,8 @@
     "facebook": "Facebook",
     "instagram": "Instagram",
     "tiktok": "TikTok",
+    "linkedin": "LinkedIn",
+    "developedBy": "Arbab Khalid on LinkedIn",
     "email": "Email"
   },
   "clients": {
@@ -421,5 +500,364 @@
     "heading": "Our valued clients",
     "lead": "Property and holiday-home brands who rely on our team across Dubai.",
     "follow": "Follow on Instagram"
+  },
+  "common": {
+    "home": "Home",
+    "breadcrumb": "Breadcrumb",
+    "close": "Close",
+    "previous": "Previous",
+    "next": "Next"
+  },
+  "pages": {
+    "ctaEyebrow": "Let's work together",
+    "about": {
+      "eyebrow": "About Desert Rise",
+      "title": "Renovation and technical services built on trust",
+      "lead": "From a single repair to a full villa makeover, our Dubai-based team brings craftsmanship, clear pricing and care to every space.",
+      "introEyebrow": "Who we are",
+      "introTitle": "A Dubai team that treats your space like our own",
+      "intro1": "Desert Rise Renovation Technical Services L.L.C is a Dubai-based renovation and maintenance company serving villas, apartments, shops and offices across the Emirates. Our crews bring design, build and finishing together under one roof, so your project stays on schedule and on budget.",
+      "intro2": "We work with homeowners, landlords, holiday-home operators and property managers who need work done properly, on time and with respect for the space they live and work in.",
+      "ctaPrimary": "Book a site visit",
+      "ctaSecondary": "Read our mission",
+      "badgeValue": "15+",
+      "badgeLabel": "Years of experience",
+      "stats": {
+        "years": {
+          "value": "15+",
+          "label": "Years of experience"
+        },
+        "projects": {
+          "value": "500+",
+          "label": "Projects completed"
+        },
+        "specialists": {
+          "value": "25+",
+          "label": "Skilled specialists"
+        },
+        "support": {
+          "value": "24/7",
+          "label": "Client support"
+        }
+      },
+      "valuesEyebrow": "What drives us",
+      "valuesTitle": "A promise we keep on every project",
+      "valuesLead": "The same standards apply whether it is a small repair or a complete fit-out.",
+      "values": {
+        "quality": {
+          "title": "Quality workmanship",
+          "desc": "We use proven materials and check every finish before we hand it over."
+        },
+        "transparency": {
+          "title": "Transparent pricing",
+          "desc": "A written scope and fixed quote before any work begins."
+        },
+        "care": {
+          "title": "Care for your space",
+          "desc": "We protect your belongings, clean up daily and respect your routine."
+        }
+      },
+      "teamEyebrow": "Our people",
+      "teamTitle": "Meet the specialists behind the work",
+      "teamLead": "A compact team of managers, supervisors and customer-care professionals who stay with you from first call to final inspection.",
+      "teamCta": "Meet the full team",
+      "approachEyebrow": "How we work",
+      "approachTitle": "A clear process, from first call to handover",
+      "approachLead": "You always know what happens next, who is responsible and what it will cost.",
+      "approachQuote": "Careful planning and honest communication are what make a renovation stress-free.",
+      "approachSteps": {
+        "step1": {
+          "title": "Listen & visit",
+          "desc": "We understand your goals and assess the space on site."
+        },
+        "step2": {
+          "title": "Plan & quote",
+          "desc": "You get a clear scope and a fixed, itemised price."
+        },
+        "step3": {
+          "title": "Build with care",
+          "desc": "A dedicated supervisor runs the work and keeps you updated."
+        },
+        "step4": {
+          "title": "Finish & handover",
+          "desc": "We inspect, clean and walk you through the completed work."
+        }
+      },
+      "clientsEyebrow": "Who we work with",
+      "clientsTitle": "Trusted by people who care about their property",
+      "clientsLead": "We tailor every project to the people and the space it is for.",
+      "clients": {
+        "homeowners": "Homeowners",
+        "landlords": "Landlords",
+        "holiday": "Holiday-home operators",
+        "managers": "Property managers",
+        "businesses": "Shops & offices"
+      },
+      "ctaTitle": "Ready to start your project?",
+      "ctaText": "Tell us what you have in mind and we will arrange a free site visit.",
+      "ctaButton": "Book a site visit"
+    },
+    "team": {
+      "eyebrow": "Our people",
+      "title": "Meet the team behind Desert Rise",
+      "lead": "Skilled managers, supervisors and specialists who plan carefully, communicate clearly and finish what they start.",
+      "introEyebrow": "The people",
+      "introTitle": "Skilled hands and clear communication",
+      "introText": "Every project is led by a dedicated manager and a site supervisor, so you always know who is responsible and what happens next. Behind them is a team of trained technicians and a customer-service rep who keeps you updated.",
+      "contactMember": "Hi Desert Rise, I would like to speak with {name} about a project.",
+      "chat": "Chat on WhatsApp",
+      "leadBadge": "Leadership",
+      "membersEyebrow": "Our specialists",
+      "membersTitle": "The people behind every project",
+      "membersLead": "Each project is led by a dedicated manager, backed by supervisors, site teams and client care.",
+      "roles": {
+        "gm": "General Manager",
+        "pm": "Project Manager",
+        "supervisor": "Site Supervisor",
+        "incharge": "Site Incharge",
+        "csr": "Customer Service Representative"
+      },
+      "members": {
+        "gm": {
+          "bio": "Leads Desert Rise Renovation with a clear vision for quality, growth and client trust. Oversees all operations to ensure every project is delivered on time and on budget. Committed to building lasting relationships through excellence."
+        },
+        "pm": {
+          "bio": "Manages each renovation project from planning to handover. Coordinates teams, timelines and budgets for smooth execution. Keeps clients informed at every step for a stress-free experience."
+        },
+        "supervisor": {
+          "bio": "Supervises daily site activities with a strong focus on safety and quality. Manages workers and materials to keep work on schedule. Ensures every detail is finished to the highest standard."
+        },
+        "incharge": {
+          "bio": "Takes complete responsibility for on-site execution and discipline. Ensures work follows drawings, specifications and client requirements. Maintains a clean, safe and well-organized site."
+        },
+        "csr": {
+          "bio": "Your first point of contact for all inquiries and bookings. Listens to your needs and connects you with the right team. Ensures you feel supported from first call to final handover."
+        }
+      },
+      "stats": {
+        "leads": {
+          "value": "5",
+          "label": "Dedicated leads"
+        },
+        "support": {
+          "value": "24/7",
+          "label": "Client support"
+        },
+        "projects": {
+          "value": "500+",
+          "label": "Projects delivered"
+        }
+      },
+      "galleryEyebrow": "On site",
+      "galleryTitle": "Our team at work",
+      "galleryLead": "Real crews on real projects, from first fix to final handover.",
+      "gallery": {
+        "crew": "On site",
+        "together": "One team",
+        "work": "Our crew"
+      },
+      "valuesEyebrow": "How we work",
+      "valuesTitle": "What you can expect from our people",
+      "values": {
+        "safety": {
+          "title": "Safety first",
+          "desc": "Site safety and clean working practices on every job."
+        },
+        "craft": {
+          "title": "Pride in the craft",
+          "desc": "Details matter, and we do not hand over until they are right."
+        },
+        "respect": {
+          "title": "Respect for your space",
+          "desc": "We protect, listen and keep disruption to a minimum."
+        },
+        "reliable": {
+          "title": "Reliable follow-through",
+          "desc": "We answer, arrive and finish when we say we will."
+        }
+      },
+      "ctaTitle": "Want this team on your project?",
+      "ctaText": "Talk to us about your renovation, fit-out or maintenance job.",
+      "ctaButton": "Start a project"
+    },
+    "servicesPage": {
+      "eyebrow": "What we do",
+      "title": "Renovation, maintenance and fit-out services",
+      "lead": "One team for villas, apartments, shops and offices, from small repairs to complete transformations.",
+      "introEyebrow": "At a glance",
+      "introTitle": "One team for every job, big or small",
+      "introText": "The same standards apply from a leaking tap to a full villa renovation: clear scope, skilled hands and a finish we are proud of.",
+      "allEyebrow": "All services",
+      "allTitle": "Every service, one standard",
+      "allLead": "Browse the full range. Hover or focus a service to preview it, then open the page for the full details.",
+      "featured": "Selected service",
+      "stats": {
+        "services": {
+          "value": "16",
+          "label": "Specialist services"
+        },
+        "availability": {
+          "value": "24/7",
+          "label": "Availability"
+        },
+        "projects": {
+          "value": "500+",
+          "label": "Projects delivered"
+        }
+      },
+      "renovationEyebrow": "Renovation & fit-out",
+      "renovationTitle": "Design, build and finishing under one roof",
+      "renovationLead": "Complete transformations for villas, apartments, shops and offices, run by one accountable team.",
+      "repairsEyebrow": "Repairs & maintenance",
+      "repairsTitle": "Fast, reliable fixes that last",
+      "repairsLead": "Skilled technicians for the everyday problems that keep your property running.",
+      "explore": "View service",
+      "includedEyebrow": "Our promise",
+      "includedTitle": "Included with every job",
+      "includedLead": "The details that make the difference, on every project we take on.",
+      "included": {
+        "quote": {
+          "title": "Written quote",
+          "desc": "A clear scope and fixed price before we start."
+        },
+        "specialists": {
+          "title": "Vetted specialists",
+          "desc": "Trained technicians, not general labour."
+        },
+        "materials": {
+          "title": "Quality materials",
+          "desc": "Proven products chosen to last."
+        },
+        "handover": {
+          "title": "Clean handover",
+          "desc": "Protected space and a final walkthrough."
+        }
+      },
+      "ctaTitle": "Not sure what you need?",
+      "ctaText": "Describe the problem or the change you want and we will advise you on the best approach.",
+      "ctaButton": "Ask for advice"
+    },
+    "testimonialsPage": {
+      "eyebrow": "Testimonials",
+      "title": "Trusted by clients across Dubai",
+      "lead": "Real feedback from the owners, landlords and property managers who rely on us.",
+      "summaryEyebrow": "At a glance",
+      "summaryTitle": "A reputation built on finished work",
+      "summaryText": "The people we work with come back, and recommend us to others.",
+      "ratingLabel": "Average client rating",
+      "statYears": "Years of experience",
+      "statProjects": "Projects delivered",
+      "statRepeat": "Repeat clients",
+      "wallEyebrow": "Client reviews",
+      "wallTitle": "What our clients say",
+      "wallLead": "Honest words from the people who trusted us with their space.",
+      "clientsEyebrow": "Trusted by",
+      "clientsTitle": "Brands that rely on us",
+      "clientsLead": "Property and holiday-home brands we work with every day.",
+      "leaveReview": "Leave a review"
+    },
+    "mission": {
+      "eyebrow": "Our mission",
+      "title": "Better spaces, built with care",
+      "lead": "We exist to make renovation and maintenance simple, transparent and genuinely reliable for people in Dubai.",
+      "missionTitle": "Our mission",
+      "missionText": "To deliver renovation, fit-out and maintenance work that meets a standard we would want in our own homes: well planned, fairly priced, safely executed and finished properly the first time.",
+      "visionTitle": "Our vision",
+      "visionText": "To be the technical services partner Dubai homeowners and property managers recommend without hesitation, because the work and the experience are equally dependable.",
+      "valuesTitle": "Our values",
+      "values": {
+        "craft": {
+          "title": "Craftsmanship",
+          "desc": "We take pride in doing the job properly, not just quickly."
+        },
+        "honesty": {
+          "title": "Honesty",
+          "desc": "Clear scope, fair pricing and no surprises."
+        },
+        "care": {
+          "title": "Care",
+          "desc": "We treat your home, shop or office as if it were our own."
+        },
+        "reliability": {
+          "title": "Reliability",
+          "desc": "We show up, follow through and finish what we start."
+        }
+      },
+      "ctaTitle": "Have a project in mind?",
+      "ctaText": "Share your plans and we will help you move forward.",
+      "ctaButton": "Talk to us"
+    },
+    "contactPage": {
+      "eyebrow": "Contact us",
+      "title": "Let's talk about your project",
+      "lead": "Call, message or visit us. We reply quickly and can arrange a free site visit across Dubai.",
+      "channelsEyebrow": "Reach us",
+      "channelsTitle": "Choose how you would like to get in touch",
+      "channels": {
+        "whatsapp": {
+          "title": "WhatsApp",
+          "desc": "The fastest way to reach our team, any time.",
+          "action": "Start chat"
+        },
+        "mobile": {
+          "title": "Call mobile",
+          "desc": "Speak to our team directly on the mobile line.",
+          "action": "Call now"
+        },
+        "office": {
+          "title": "Office line",
+          "desc": "Call the office during business hours.",
+          "action": "Call office"
+        },
+        "email": {
+          "title": "Email",
+          "desc": "Send project details or documents by email.",
+          "action": "Send email"
+        },
+        "visit": {
+          "title": "Visit our office",
+          "desc": "Meet us in person at our Al Garhoud office.",
+          "action": "Get directions"
+        },
+        "hours": {
+          "title": "Working hours",
+          "desc": "Available 24 hours a day, 7 days a week.",
+          "action": "24/7"
+        }
+      },
+      "socialTitle": "Follow us",
+      "formEyebrow": "Send a request",
+      "formTitle": "Tell us what you need",
+      "formNote": "Share a few details and we will reply on WhatsApp, usually within minutes.",
+      "email": "Email address",
+      "area": "Area / community",
+      "areaPlaceholder": "e.g. Dubai Marina, Al Garhoud",
+      "messagePlaceholder": "Describe the work, rooms or any deadlines...",
+      "officeTitle": "Our office",
+      "officeDesc": "Drop in or send a message. We are happy to help.",
+      "responseTitle": "Fast response",
+      "responseText": "We usually reply within minutes during working hours.",
+      "faqEyebrow": "Good to know",
+      "faqTitle": "Frequently asked questions",
+      "faq": {
+        "q1": {
+          "q": "Do you charge for a site visit?",
+          "a": "Site visits and quotes are free across Dubai. We confirm the time that suits you before we come."
+        },
+        "q2": {
+          "q": "How soon can you start?",
+          "a": "Small repairs can often start the same or next day. Larger renovations are scheduled after the quote is approved."
+        },
+        "q3": {
+          "q": "Do you provide a written quote?",
+          "a": "Yes. Every project gets a clear scope and a fixed, itemised price before work begins."
+        },
+        "q4": {
+          "q": "Which areas do you cover?",
+          "a": "We work across Dubai and the surrounding Emirates. Share your location and we will confirm."
+        }
+      },
+      "waMessage": "Hello Desert Rise,\nName: {name}\nPhone: {phone}\nEmail: {email}\nService: {service}\nArea: {area}\nDetails: {message}"
+    }
   }
 }

@@ -4,10 +4,16 @@ export const PHONE_OFFICE = '+97143436544'
 export const PHONE_OFFICE_LABEL = '+971 4 343 6544'
 // export const WHATSAPP_NUMBER = '971543522444'
 export const WHATSAPP_NUMBER = '923160890225'
-export const EMAIL = 'infor@desertriserenovation.com'
-export const FACEBOOK_URL = 'https://www.facebook.com/'
-export const INSTAGRAM_URL = 'https://www.instagram.com/'
-export const TIKTOK_URL = 'https://www.tiktok.com/'
+export const EMAIL = 'mantech444@gmail.com'
+export const FACEBOOK_URL = 'https://www.facebook.com/profile.php?id=61597740830653'
+export const INSTAGRAM_URL = 'https://www.instagram.com/desertriserenovation/'
+export const TIKTOK_URL = 'https://www.tiktok.com/@desert.rise.renov'
+export const LINKEDIN_URL = 'https://www.linkedin.com/in/arbab-khalid-1a0992200/'
+
+/** Office map: query used by the embed, and the short link used by "Get directions". */
+export const OFFICE_MAP_QUERY = 'M&S Business Center Al Garhoud Dubai UAE'
+export const OFFICE_MAP_EMBED = `https://www.google.com/maps?q=${encodeURIComponent(OFFICE_MAP_QUERY)}&output=embed`
+export const OFFICE_MAP_LINK = 'https://maps.app.goo.gl/Ejzvzn3pbaLtcNKS9?g_st=ic'
 /**
  * Hero background slides. Put the files in /public/videos (hero-1.mp4, hero-1.jpg ...).
  * Add or remove entries freely; a missing file is skipped and the animated skyline shows instead.

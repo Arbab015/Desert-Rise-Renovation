@@ -3,21 +3,49 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute, RouterLink } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import AppIcon from '@/components/ui/AppIcon.vue'
+import PageHero from '@/components/layout/PageHero.vue'
 import { services } from '@/data/services'
+import { serviceExtras, sharedContent } from '@/data/serviceContent'
 import { useServicesState } from '@/composables/useServicesState'
 import { EMAIL, PHONE_MOBILE, PHONE_MOBILE_LABEL, whatsappLink } from '@/constants/site'
 
 const route = useRoute()
-const { locale } = useI18n()
+const { locale, t } = useI18n()
 const { selectedService } = useServicesState()
 
 const service = computed(() => services.find((s) => s.id === route.params.id))
 const others = computed(() => services.filter((s) => s.id !== route.params.id))
 const images = computed(() => {
   if (!service.value) return []
-  if (Array.isArray(service.value.images) && service.value.images.length) return service.value.images
+  if (Array.isArray(service.value.images) && service.value.images.length)
+    return service.value.images
   return service.value.image ? [service.value.image] : []
 })
+const serviceName = computed(() =>
+  service.value ? t(`services.items.${service.value.id}.name`) : '',
+)
+const content = computed(() => sharedContent[locale.value === 'ar' ? 'ar' : 'en'])
+const extras = computed(() => {
+  const base = service.value ? serviceExtras[service.value.id] : null
+  const lang = locale.value === 'ar' ? 'ar' : 'en'
+  return base?.[lang] || { solutions: [], benefits: [] }
+})
+const whyImage = computed(() => {
+  const imgs = images.value
+  return imgs[1] || imgs[0] || service.value?.image || ''
+})
+const processSteps = computed(() => {
+  const icons = ['chat', 'receipt', 'wrench', 'sparkle']
+  return [1, 2, 3, 4].map((n, i) => ({
+    n,
+    icon: icons[i],
+    title: t(`process.steps.s${n}.title`),
+    desc: t(`process.steps.s${n}.desc`),
+  }))
+})
+function fill(str) {
+  return (str || '').replaceAll('{service}', serviceName.value)
+}
 const trackStyle = computed(() => ({
   transform: `translateX(${locale.value === 'ar' ? current.value * 100 : -current.value * 100}%)`,
 }))
@@ -84,27 +112,18 @@ onBeforeUnmount(() => {
 
 <template>
   <section v-if="service" class="detail">
-    <div class="hero" :style="service.image ? { '--hero-img': `url(${service.image})` } : null">
-      <div class="hero-overlay" />
-      <div class="container-x hero-inner">
-        <p class="crumb">
-          <RouterLink to="/">{{ $t('nav.home') }}</RouterLink>
-          <span>/</span>
-          <RouterLink to="/#services">{{ $t('nav.services') }}</RouterLink>
-          <span>/</span>
-          <span>{{ $t(`services.items.${service.id}.name`) }}</span>
-        </p>
-        <h1>{{ $t(`services.items.${service.id}.name`) }}</h1>
-        <p class="hero-lead">{{ $t(`services.items.${service.id}.detailLead`) }}</p>
-        <RouterLink
-          :to="{ path: '/', hash: '#contact' }"
-          class="btn btn-gold"
-          @click="quoteFor(service)"
-        >
-          {{ $t('services.getQuote') }}
-        </RouterLink>
-      </div>
-    </div>
+    <PageHero
+      variant="service"
+      :eyebrow="$t('nav.services')"
+      :title="$t(`services.items.${service.id}.name`)"
+      :lead="$t(`services.items.${service.id}.detailLead`)"
+      :image="service.image || ''"
+      :image-alt="$t(`services.items.${service.id}.name`)"
+      :breadcrumb="[
+        { label: $t('nav.services'), to: '/#services' },
+        { label: $t(`services.items.${service.id}.name`) },
+      ]"
+    />
 
     <div class="container-x content">
       <nav class="service-tabs" :aria-label="$t('nav.services')">
@@ -123,7 +142,11 @@ onBeforeUnmount(() => {
       <div class="layout">
         <div class="main">
           <div class="media-slider">
-            <div class="media-frame" @touchstart.passive="onTouchStart" @touchend.passive="onTouchEnd">
+            <div
+              class="media-frame"
+              @touchstart.passive="onTouchStart"
+              @touchend.passive="onTouchEnd"
+            >
               <div v-if="images.length" class="media-viewport">
                 <div class="media-track" :style="trackStyle">
                   <button
@@ -143,15 +166,27 @@ onBeforeUnmount(() => {
                     />
                   </button>
                 </div>
-                <span class="media-zoom" aria-hidden="true"><AppIcon name="plus" :size="18" /></span>
+                <span class="media-zoom" aria-hidden="true"
+                  ><AppIcon name="plus" :size="18"
+                /></span>
               </div>
               <div v-else class="img-fallback"><AppIcon :name="service.icon" :size="96" /></div>
 
               <template v-if="images.length > 1">
-                <button class="media-nav prev" type="button" :aria-label="$t('reviews.prev')" @click="prev">
+                <button
+                  class="media-nav prev"
+                  type="button"
+                  :aria-label="$t('reviews.prev')"
+                  @click="prev"
+                >
                   <AppIcon name="prev" :size="20" />
                 </button>
-                <button class="media-nav next" type="button" :aria-label="$t('reviews.next')" @click="next">
+                <button
+                  class="media-nav next"
+                  type="button"
+                  :aria-label="$t('reviews.next')"
+                  @click="next"
+                >
                   <AppIcon name="next" :size="20" />
                 </button>
               </template>
@@ -177,27 +212,6 @@ onBeforeUnmount(() => {
           </div>
           <p class="body">{{ $t(`services.items.${service.id}.detailBody`) }}</p>
 
-          <div class="details-grid">
-            <article class="detail-card">
-              <span class="detail-icon"><AppIcon name="sparkle" :size="22" /></span>
-              <h3>{{ $t('services.detail.moreTitle') }}</h3>
-              <p>{{ $t(`services.items.${service.id}.detailMore1`) }}</p>
-            </article>
-            <article class="detail-card">
-              <span class="detail-icon"><AppIcon name="chat" :size="22" /></span>
-              <h3>{{ $t('services.detail.workTitle') }}</h3>
-              <p>{{ $t(`services.items.${service.id}.detailMore2`) }}</p>
-            </article>
-          </div>
-
-          <div class="promise">
-            <span class="promise-icon"><AppIcon name="check" :size="24" /></span>
-            <div>
-              <h3>{{ $t('services.detail.promiseTitle') }}</h3>
-              <p>{{ $t('services.detail.promise') }}</p>
-            </div>
-          </div>
-
           <h3 class="includes-title">{{ $t('services.detail.includes') }}</h3>
           <ul class="includes">
             <li v-for="n in 4" :key="n">
@@ -205,6 +219,96 @@ onBeforeUnmount(() => {
               {{ $t(`services.items.${service.id}.inc${n}`) }}
             </li>
           </ul>
+
+          <section class="block why-block">
+            <div class="why-media" :class="{ 'no-photo': !whyImage }">
+              <img v-if="whyImage" :src="whyImage" :alt="serviceName" loading="lazy" />
+              <span v-else class="why-media-icon"><AppIcon :name="service.icon" :size="96" /></span>
+              <span class="why-badge">
+                <strong>{{ content.badgeValue }}</strong>
+                <span>{{ content.badgeLabel }}</span>
+              </span>
+            </div>
+            <div class="why-copy">
+              <div class="section-head">
+                <span class="section-mark" />
+                <h2>{{ fill(content.whyTitle) }}</h2>
+              </div>
+              <p class="body">{{ content.whyLead }}</p>
+              <div class="why-features">
+                <article v-for="w in content.why" :key="w.title" class="why-feature">
+                  <span class="why-feature-icon"><AppIcon :name="w.icon" :size="20" /></span>
+                  <div>
+                    <h3>{{ w.title }}</h3>
+                    <p>{{ w.text }}</p>
+                  </div>
+                </article>
+              </div>
+            </div>
+          </section>
+
+          <section class="block">
+            <div class="section-head">
+              <span class="section-mark" />
+              <h2>{{ fill(content.solutionsTitle) }}</h2>
+            </div>
+            <p class="body">{{ fill(content.solutionsLead) }}</p>
+            <div class="solutions-grid">
+              <article v-for="(sol, i) in extras.solutions" :key="sol.title" class="solution-card">
+                <span class="solution-num">{{ String(i + 1).padStart(2, '0') }}</span>
+                <h3>{{ sol.title }}</h3>
+                <p>{{ sol.text }}</p>
+              </article>
+            </div>
+          </section>
+
+          <section class="block">
+            <div class="section-head">
+              <span class="section-mark" />
+              <h2>{{ fill(content.benefitsTitle) }}</h2>
+            </div>
+            <div class="benefits-grid">
+              <article v-for="b in extras.benefits" :key="b.title" class="benefit">
+                <span class="benefit-icon"><AppIcon name="check" :size="16" :stroke="2.8" /></span>
+                <div>
+                  <h3>{{ b.title }}</h3>
+                  <p>{{ b.text }}</p>
+                </div>
+              </article>
+            </div>
+          </section>
+
+          <section class="block">
+            <div class="section-head">
+              <span class="section-mark" />
+              <h2>{{ content.processTitle }}</h2>
+            </div>
+            <p class="body">{{ content.processLead }}</p>
+            <ol class="process-list">
+              <li v-for="p in processSteps" :key="p.n" class="process-step">
+                <span class="process-num">{{ String(p.n).padStart(2, '0') }}</span>
+                <span class="process-icon"><AppIcon :name="p.icon" :size="20" /></span>
+                <h3>{{ p.title }}</h3>
+                <p>{{ p.desc }}</p>
+              </li>
+            </ol>
+          </section>
+
+          <section class="block">
+            <div class="section-head">
+              <span class="section-mark" />
+              <h2>{{ content.faqTitle }}</h2>
+            </div>
+            <div class="faq-list">
+              <details v-for="(f, i) in content.faq" :key="f.q" class="faq-item" :open="i === 0">
+                <summary>
+                  <span>{{ fill(f.q) }}</span>
+                  <span class="faq-icon"><AppIcon name="plus" :size="18" /></span>
+                </summary>
+                <p>{{ fill(f.a) }}</p>
+              </details>
+            </div>
+          </section>
 
           <div class="cta-box">
             <div>
@@ -227,7 +331,12 @@ onBeforeUnmount(() => {
               <span class="side-count">{{ others.length }}</span>
             </div>
             <nav class="side-links" :aria-label="$t('services.detail.other')">
-              <RouterLink v-for="s in others" :key="s.id" :to="`/services/${s.id}`" class="side-link">
+              <RouterLink
+                v-for="s in others"
+                :key="s.id"
+                :to="`/services/${s.id}`"
+                class="side-link"
+              >
                 <span class="side-link-icon"><AppIcon :name="s.icon" :size="16" /></span>
                 <span class="side-link-text">{{ $t(`services.items.${s.id}.name`) }}</span>
                 <AppIcon name="arrow" :size="14" class="side-link-arrow flip-rtl" />
@@ -275,8 +384,19 @@ onBeforeUnmount(() => {
     </div>
 
     <Teleport to="body">
-      <div v-if="lightbox" class="lightbox" role="dialog" aria-modal="true" @click.self="closeLightbox">
-        <button class="lightbox-close" type="button" aria-label="Close preview" @click="closeLightbox">
+      <div
+        v-if="lightbox"
+        class="lightbox"
+        role="dialog"
+        aria-modal="true"
+        @click.self="closeLightbox"
+      >
+        <button
+          class="lightbox-close"
+          type="button"
+          aria-label="Close preview"
+          @click="closeLightbox"
+        >
           <AppIcon name="close" :size="24" />
         </button>
         <button
@@ -289,8 +409,14 @@ onBeforeUnmount(() => {
           <AppIcon name="prev" :size="26" />
         </button>
         <figure class="lightbox-figure">
-          <img :src="images[current]" :alt="$t(`services.items.${service.id}.name`)" class="lightbox-img" />
-          <figcaption v-if="images.length > 1" class="lightbox-cap">{{ current + 1 }} / {{ images.length }}</figcaption>
+          <img
+            :src="images[current]"
+            :alt="$t(`services.items.${service.id}.name`)"
+            class="lightbox-img"
+          />
+          <figcaption v-if="images.length > 1" class="lightbox-cap">
+            {{ current + 1 }} / {{ images.length }}
+          </figcaption>
         </figure>
         <button
           v-if="images.length > 1"
@@ -314,54 +440,6 @@ onBeforeUnmount(() => {
 <style scoped>
 .detail {
   padding-bottom: 64px;
-}
-.hero {
-  position: relative;
-  padding: 120px 0 72px;
-  background: linear-gradient(135deg, var(--blk), var(--blk2));
-  color: #fff;
-  overflow: hidden;
-}
-.hero::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background-image: var(--hero-img);
-  background-size: cover;
-  background-position: center;
-  opacity: 0.22;
-}
-.hero-overlay {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(180deg, rgb(7 11 22 / 0.35), rgb(7 11 22 / 0.75));
-}
-.hero-inner {
-  position: relative;
-}
-.crumb {
-  display: flex;
-  gap: 8px;
-  font-size: 14px;
-  color: #d4c9a8;
-  margin-bottom: 16px;
-  flex-wrap: wrap;
-}
-.crumb a {
-  color: var(--gold2);
-  text-decoration: none;
-}
-h1 {
-  font-size: clamp(34px, 5vw, 56px);
-  font-weight: 700;
-  margin-bottom: 14px;
-}
-.hero-lead {
-  max-width: 680px;
-  font-size: 18px;
-  line-height: 1.7;
-  color: #e7dec8;
-  margin-bottom: 28px;
 }
 .content {
   padding-top: 34px;
@@ -396,12 +474,16 @@ h1 {
   font-weight: 600;
   text-decoration: none;
   white-space: nowrap;
-  transition: border-color 0.25s ease, background 0.25s ease, color 0.25s ease, transform 0.25s ease;
+  transition:
+    border-color 0.25s ease,
+    background 0.25s ease,
+    color 0.25s ease,
+    transform 0.25s ease;
 }
 .service-tab:hover {
   transform: translateY(-1px);
   border-color: color-mix(in srgb, var(--gold) 55%, var(--line));
-  color: var(--gold-dark);
+  color: var(--goldd);
 }
 .service-tab.active {
   background: linear-gradient(135deg, var(--goldd), var(--gold2));
@@ -479,7 +561,9 @@ h1 {
   background: rgba(15, 15, 15, 0.45);
   color: #fff;
   backdrop-filter: blur(6px);
-  transition: transform 0.25s ease, background 0.25s ease;
+  transition:
+    transform 0.25s ease,
+    background 0.25s ease;
   z-index: 3;
   pointer-events: none;
 }
@@ -501,7 +585,10 @@ h1 {
   color: #1a1407;
   box-shadow: 0 10px 24px -14px rgba(0, 0, 0, 0.55);
   cursor: pointer;
-  transition: transform 0.25s ease, background 0.25s ease, opacity 0.25s ease;
+  transition:
+    transform 0.25s ease,
+    background 0.25s ease,
+    opacity 0.25s ease;
   z-index: 4;
   opacity: 0.92;
 }
@@ -510,13 +597,17 @@ h1 {
   background: #fff;
   opacity: 1;
 }
-.media-nav.prev { left: 14px; }
-.media-nav.next { right: 14px; }
+.media-nav.prev {
+  left: 14px;
+}
+.media-nav.next {
+  right: 14px;
+}
 .img-fallback {
   height: clamp(240px, 32vw, 400px);
   display: grid;
   place-items: center;
-  color: var(--gold-dark);
+  color: var(--goldd);
   background: var(--alt);
 }
 .media-dots {
@@ -534,7 +625,10 @@ h1 {
   border-radius: 999px;
   background: color-mix(in srgb, var(--gold) 22%, var(--line));
   cursor: pointer;
-  transition: width 0.25s ease, background 0.25s ease, transform 0.25s ease;
+  transition:
+    width 0.25s ease,
+    background 0.25s ease,
+    transform 0.25s ease;
 }
 .media-dot:hover {
   transform: scale(1.15);
@@ -542,7 +636,7 @@ h1 {
 }
 .media-dot.active {
   width: 28px;
-  background: linear-gradient(90deg, var(--gold-dark), var(--gold));
+  background: linear-gradient(90deg, var(--goldd), var(--gold));
 }
 .section-head {
   display: flex;
@@ -594,7 +688,7 @@ h1 {
   margin-bottom: 14px;
   border-radius: 12px;
   background: color-mix(in srgb, var(--gold) 14%, transparent);
-  color: var(--gold-dark);
+  color: var(--goldd);
   border: 1px solid color-mix(in srgb, var(--gold) 28%, var(--line));
 }
 .detail-card h3 {
@@ -802,7 +896,7 @@ h1 {
   padding: 0 8px;
   border-radius: 999px;
   background: color-mix(in srgb, var(--gold) 14%, transparent);
-  color: var(--gold-dark);
+  color: var(--goldd);
   font-size: 12px;
   font-weight: 700;
 }
@@ -839,11 +933,14 @@ h1 {
   text-decoration: none;
   font-weight: 500;
   font-size: 14px;
-  transition: background 0.25s ease, color 0.25s ease, transform 0.25s ease;
+  transition:
+    background 0.25s ease,
+    color 0.25s ease,
+    transform 0.25s ease;
 }
 .side-link:hover {
   background: color-mix(in srgb, var(--gold) 8%, transparent);
-  color: var(--gold-dark);
+  color: var(--goldd);
   transform: translateX(2px);
 }
 .side-link + .side-link {
@@ -856,10 +953,17 @@ h1 {
   height: 36px;
   flex: none;
   border-radius: 10px;
-  background: linear-gradient(135deg, color-mix(in srgb, var(--gold) 22%, transparent), color-mix(in srgb, var(--gold) 8%, transparent));
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--gold) 22%, transparent),
+    color-mix(in srgb, var(--gold) 8%, transparent)
+  );
   border: 1px solid color-mix(in srgb, var(--gold) 30%, var(--line));
-  color: var(--gold-dark);
-  transition: transform 0.25s ease, background 0.25s ease, color 0.25s ease;
+  color: var(--goldd);
+  transition:
+    transform 0.25s ease,
+    background 0.25s ease,
+    color 0.25s ease;
 }
 .side-link:hover .side-link-icon {
   transform: scale(1.04);
@@ -883,7 +987,7 @@ h1 {
 }
 .side-contact-kicker {
   margin: 0 0 8px;
-  color: var(--gold-dark);
+  color: var(--goldd);
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.08em;
@@ -919,7 +1023,7 @@ h1 {
   flex: none;
   border-radius: 12px;
   background: var(--alt);
-  color: var(--gold-dark);
+  color: var(--goldd);
 }
 .side-contact-btn-icon.wa {
   background: color-mix(in srgb, #25d366 14%, transparent);
@@ -965,18 +1069,332 @@ h1 {
   }
   .lightbox {
     grid-template-columns: 1fr 1fr;
-    grid-template-areas: "fig fig" "prev next";
+    grid-template-areas: 'fig fig' 'prev next';
     align-content: center;
     padding: 64px 16px 20px;
     gap: 12px;
   }
-  .lightbox-figure { grid-area: fig; height: auto; }
-  .lightbox-nav.prev { grid-area: prev; justify-self: end; }
-  .lightbox-nav.next { grid-area: next; justify-self: start; }
-  .lightbox-img { max-height: calc(100vh - 190px); }
+  .lightbox-figure {
+    grid-area: fig;
+    height: auto;
+  }
+  .lightbox-nav.prev {
+    grid-area: prev;
+    justify-self: end;
+  }
+  .lightbox-nav.next {
+    grid-area: next;
+    justify-self: start;
+  }
+  .lightbox-img {
+    max-height: calc(100vh - 190px);
+  }
 }
 @media (max-width: 640px) {
-  .service-tab { padding: 10px 14px; font-size: 12.5px; }
-  .thumb { flex-basis: 72px; width: 72px; height: 54px; }
+  .service-tab {
+    padding: 10px 14px;
+    font-size: 12.5px;
+  }
+  .thumb {
+    flex-basis: 72px;
+    width: 72px;
+    height: 54px;
+  }
+}
+
+/* Rich content sections */
+.block {
+  margin-bottom: 42px;
+}
+.why-media {
+  position: relative;
+  height: clamp(220px, 34vw, 320px);
+  margin-bottom: 26px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--alt);
+}
+.why-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.why-media::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, transparent 42%, rgba(7, 11, 22, 0.55));
+  pointer-events: none;
+}
+.why-media.no-photo {
+  display: grid;
+  place-items: center;
+  background: linear-gradient(135deg, var(--blk2), var(--blk) 60%, var(--goldd));
+}
+.why-media-icon {
+  color: rgba(245, 221, 145, 0.5);
+}
+.why-badge {
+  position: absolute;
+  left: 20px;
+  bottom: 20px;
+  z-index: 2;
+  display: inline-flex;
+  flex-direction: column;
+  padding: 12px 18px;
+  border: 1px solid rgba(245, 221, 145, 0.35);
+  border-radius: 14px;
+  background: rgba(7, 11, 22, 0.62);
+  color: #fff;
+  backdrop-filter: blur(8px);
+}
+[dir='rtl'] .why-badge {
+  left: auto;
+  right: 20px;
+}
+.why-badge strong {
+  font-size: 26px;
+  line-height: 1;
+  color: var(--gold2);
+}
+.why-badge span {
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  color: #e7dec8;
+}
+.why-features {
+  display: grid;
+  gap: 14px;
+  margin-top: 22px;
+}
+@media (min-width: 640px) {
+  .why-features {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+.why-feature {
+  display: flex;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--sf);
+}
+.why-feature-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, var(--goldd), var(--gold2));
+  color: var(--blk);
+}
+.why-feature h3 {
+  font-size: 15.5px;
+  margin: 0 0 4px;
+  color: var(--ink);
+}
+.why-feature p {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: var(--mut);
+}
+.solutions-grid {
+  display: grid;
+  gap: 16px;
+  margin-top: 22px;
+}
+@media (min-width: 620px) {
+  .solutions-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+.solution-card {
+  position: relative;
+  padding: 22px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--gold) 6%, var(--sf)) 0%, var(--sf) 120px),
+    var(--sf);
+  box-shadow: 0 14px 34px -30px var(--sh);
+  transition:
+    transform 0.3s ease,
+    border-color 0.3s ease,
+    box-shadow 0.3s ease;
+}
+.solution-card:hover {
+  transform: translateY(-4px);
+  border-color: color-mix(in srgb, var(--gold) 55%, var(--line));
+  box-shadow: 0 22px 44px -26px var(--sh);
+}
+.solution-num {
+  display: inline-block;
+  margin-bottom: 8px;
+  font-family: var(--font-display);
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1;
+  color: color-mix(in srgb, var(--gold) 70%, var(--ink));
+}
+.solution-card h3 {
+  font-size: 18px;
+  margin: 0 0 8px;
+  color: var(--ink);
+}
+.solution-card p {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.7;
+  color: var(--mut);
+}
+.benefits-grid {
+  display: grid;
+  gap: 14px;
+  margin-top: 20px;
+}
+@media (min-width: 720px) {
+  .benefits-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+.benefit {
+  display: flex;
+  gap: 12px;
+  padding: 20px;
+  border: 1px solid color-mix(in srgb, var(--gold) 22%, transparent);
+  border-radius: 16px;
+  background: linear-gradient(135deg, var(--blk), var(--blk2));
+  color: #fff;
+}
+.benefit-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, var(--goldd), var(--gold2));
+  color: var(--blk);
+}
+.benefit h3 {
+  font-size: 15px;
+  margin: 0 0 6px;
+  color: var(--gold2);
+}
+.benefit p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.6;
+  color: #cfc6ad;
+}
+.process-list {
+  display: grid;
+  gap: 14px;
+  margin: 22px 0 0;
+  padding: 0;
+  list-style: none;
+}
+@media (min-width: 640px) {
+  .process-list {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+.process-step {
+  position: relative;
+  padding: 22px 20px 20px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--sf);
+}
+.process-num {
+  position: absolute;
+  top: 14px;
+  right: 16px;
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 700;
+  color: color-mix(in srgb, var(--gold) 55%, var(--ink));
+  opacity: 0.5;
+}
+[dir='rtl'] .process-num {
+  right: auto;
+  left: 16px;
+}
+.process-icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  margin-bottom: 12px;
+  border: 1px solid color-mix(in srgb, var(--gold) 28%, var(--line));
+  border-radius: 11px;
+  background: color-mix(in srgb, var(--gold) 14%, transparent);
+  color: var(--goldd);
+}
+.process-step h3 {
+  font-size: 16px;
+  margin: 0 0 6px;
+  color: var(--ink);
+}
+.process-step p {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.65;
+  color: var(--mut);
+}
+.faq-list {
+  display: grid;
+  gap: 10px;
+  margin-top: 20px;
+}
+.faq-item {
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--sf);
+}
+.faq-item summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 18px;
+  color: var(--ink);
+  font-weight: 600;
+  list-style: none;
+  cursor: pointer;
+}
+.faq-item summary::-webkit-details-marker {
+  display: none;
+}
+.faq-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--gold) 12%, transparent);
+  color: var(--goldd);
+  transition:
+    transform 0.3s ease,
+    background 0.3s ease;
+}
+.faq-item[open] .faq-icon {
+  transform: rotate(45deg);
+  background: linear-gradient(135deg, var(--goldd), var(--gold2));
+  color: var(--blk);
+}
+.faq-item p {
+  margin: 0;
+  padding: 0 18px 18px;
+  font-size: 14.5px;
+  line-height: 1.75;
+  color: var(--mut);
 }
 </style>

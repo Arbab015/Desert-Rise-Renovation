@@ -1,5 +1,5 @@
 <script setup>
-import { ref, onMounted, onBeforeUnmount, watch, nextTick } from 'vue'
+import { ref, computed, onMounted, onBeforeUnmount, watch } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import AppIcon from '@/components/ui/AppIcon.vue'
@@ -15,44 +15,24 @@ const route = useRoute()
 const { theme, toggleTheme } = useTheme()
 const menuOpen = ref(false)
 const scrolled = ref(false)
-const activeId = ref('home')
 // Changing this key re-creates the dropdowns, so they always start closed
 const dropdownKey = ref(0)
-let activeTimer
 
 const languages = [
   { code: 'en', label: 'English' },
   { code: 'ar', label: 'العربية' },
 ]
 const before = [
-  ['home', '#home'],
-  ['about', '#about'],
+  ['home', '/'],
+  ['about', '/about'],
 ]
-const after = [
-  ['team', '#team'],
-  ['process', '#process'],
-  ['contact', '#contact'],
-]
-const sectionIds = ['home', 'about', 'services', 'team', 'process', 'clients', 'reviews', 'contact']
+const after = [['team', '/team']]
+const servicesActive = computed(() => route.name === 'service-detail')
+const testimonialsActive = computed(() => route.path.startsWith('/testimonials'))
+const isActive = (path) => (path === '/' ? route.path === '/' : route.path === path)
 
-function updateActive() {
+function onScroll() {
   scrolled.value = window.scrollY > 10
-  if (route.name === 'service-detail') {
-    activeId.value = 'services'
-    return
-  }
-  if (route.path !== '/') {
-    activeId.value = ''
-    return
-  }
-  const offset = 130
-  let current = 'home'
-  for (const id of sectionIds) {
-    const el = document.getElementById(id)
-    if (!el) continue
-    if (el.getBoundingClientRect().top <= offset) current = id
-  }
-  activeId.value = current
 }
 
 function closeMenus() {
@@ -66,57 +46,51 @@ const onKeydown = (e) => {
 }
 
 onMounted(() => {
-  updateActive()
-  window.addEventListener('scroll', updateActive, { passive: true })
+  onScroll()
+  window.addEventListener('scroll', onScroll, { passive: true })
   window.addEventListener('keydown', onKeydown)
 })
 onBeforeUnmount(() => {
-  clearTimeout(activeTimer)
-  window.removeEventListener('scroll', updateActive)
+  window.removeEventListener('scroll', onScroll)
   window.removeEventListener('keydown', onKeydown)
 })
 
 // Close everything whenever the page, hash or query changes
 watch(
   () => route.fullPath,
-  () => {
-    closeMenus()
-    clearTimeout(activeTimer)
-    nextTick(() => {
-      activeTimer = setTimeout(updateActive, 60)
-    })
-  },
+  () => closeMenus(),
 )
 
-const isActive = (hash) => activeId.value === hash.replace('#', '')
-const pickService = (close) => {
+const pickItem = (close) => {
   close()
-  closeMenus()
+  menuOpen.value = false
 }
 const pickLanguage = (code, close) => {
   setLocale(code)
   close()
+  menuOpen.value = false
 }
 </script>
 
 <template>
   <header class="sticky top-0 z-50 border-b border-line bg-surface/95 backdrop-blur-md transition-shadow duration-300"
     :class="{ 'shadow-soft': scrolled }">
-    <div class="container-x flex h-[72px] items-center gap-4">
-      <RouterLink :to="{ path: '/', hash: '#home' }" class="flex items-center gap-2.5" @click="closeMenus">
+    <div
+      class="container-x flex h-[72px] items-center gap-4 max-lg:justify-between lg:grid lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
+      <RouterLink to="/" class="flex items-center gap-2.5 justify-self-start" @click="closeMenus">
         <img :src="theme === 'dark' ? logoLight : logo" alt="DRR logo" class="brand-logo" />
       </RouterLink>
 
       <nav
-        class="flex items-center gap-1 lg:mx-auto max-lg:fixed max-lg:inset-x-0 max-lg:top-[72px] max-lg:max-h-[calc(100vh-72px)] max-lg:flex-col max-lg:items-stretch max-lg:overflow-auto max-lg:border-b max-lg:border-line max-lg:bg-surface max-lg:p-5"
+        class="flex items-center gap-1.5 lg:justify-self-center max-lg:fixed max-lg:inset-x-0 max-lg:top-[72px] max-lg:max-h-[calc(100vh-72px)] max-lg:flex-col max-lg:items-stretch max-lg:overflow-auto max-lg:border-b max-lg:border-line max-lg:bg-surface max-lg:p-5"
         :class="{ 'max-lg:hidden': !menuOpen }" aria-label="Primary">
-        <RouterLink v-for="[key, hash] in before" :key="key" :to="{ path: '/', hash }" class="nav-link"
-          :class="{ active: isActive(hash) }" @click="closeMenus">{{ $t(`nav.${key}`) }}</RouterLink>
+        <RouterLink v-for="[key, path] in before" :key="key" :to="path" class="nav-link"
+          :class="{ active: isActive(path) }" @click="closeMenus">{{ $t(`nav.${key}`) }}</RouterLink>
 
         <DropdownMenu :key="`services-${dropdownKey}`" max-height="320px">
           <template #trigger="{ open, toggle }">
             <button class="nav-link flex w-full items-center justify-between gap-1.5"
-              :class="{ active: isActive('#services') }" :aria-expanded="open" aria-haspopup="true"
+              :class="{ active: servicesActive }" :aria-expanded="open" aria-haspopup="true"
               @click.stop="toggle">
               {{ $t('nav.services') }}
               <AppIcon name="chevron" :size="14" class="transition-transform duration-300"
@@ -125,17 +99,24 @@ const pickLanguage = (code, close) => {
           </template>
           <template #default="{ close }">
             <RouterLink v-for="s in services" :key="s.id" :to="`/services/${s.id}`" class="dd-item"
-              @click="pickService(close)">
+              :class="{ active: route.name === 'service-detail' && route.params.id === s.id }"
+              @click="pickItem(close)">
               {{ $t(`services.items.${s.id}.name`) }}
             </RouterLink>
           </template>
         </DropdownMenu>
 
-        <RouterLink v-for="[key, hash] in after" :key="key" :to="{ path: '/', hash }" class="nav-link"
-          :class="{ active: isActive(hash) }" @click="closeMenus">{{ $t(`nav.${key}`) }}</RouterLink>
+        <RouterLink v-for="[key, path] in after" :key="key" :to="path" class="nav-link"
+          :class="{ active: isActive(path) }" @click="closeMenus">{{ $t(`nav.${key}`) }}</RouterLink>
+
+        <RouterLink to="/testimonials" class="nav-link"
+          :class="{ active: testimonialsActive }" @click="closeMenus">{{ $t('nav.testimonials') }}</RouterLink>
+
+        <RouterLink to="/contact" class="nav-link"
+          :class="{ active: isActive('/contact') }" @click="closeMenus">{{ $t('nav.contact') }}</RouterLink>
       </nav>
 
-      <div class="ms-auto flex items-center gap-2 lg:ms-0">
+      <div class="ms-auto flex items-center gap-2 lg:ms-0 lg:justify-self-end">
         <DropdownMenu :key="`lang-${dropdownKey}`" align="end">
           <template #trigger="{ toggle }">
             <button class="icon-btn compact-btn gap-1 font-semibold" :aria-label="$t('nav.language')"
@@ -144,9 +125,10 @@ const pickLanguage = (code, close) => {
             </button>
           </template>
           <template #default="{ close }">
-            <button v-for="l in languages" :key="l.code" class="dd-item w-full text-start"
-              :class="{ 'font-semibold text-gold-dark': locale === l.code }" @click="pickLanguage(l.code, close)">
-              {{ l.label }}
+            <button v-for="l in languages" :key="l.code" class="dd-item dd-lang"
+              :class="{ active: locale === l.code }" @click="pickLanguage(l.code, close)">
+              <span>{{ l.label }}</span>
+              <AppIcon v-if="locale === l.code" name="check" :size="14" />
             </button>
           </template>
         </DropdownMenu>
@@ -154,7 +136,7 @@ const pickLanguage = (code, close) => {
         <button class="icon-btn compact-btn" :aria-label="$t('nav.theme')" @click="toggleTheme">
           <AppIcon :name="theme === 'dark' ? 'sun' : 'moon'" :size="16" />
         </button>
-        <RouterLink :to="{ path: '/', hash: '#contact' }" class="btn btn-gold header-cta max-sm:hidden"
+        <RouterLink to="/contact" class="btn btn-gold header-cta max-sm:hidden"
           @click="closeMenus">{{
             $t('nav.talk') }}</RouterLink>
         <button class="icon-btn mobile-toggle lg:hidden" :aria-label="$t('nav.menu')" :aria-expanded="menuOpen"
@@ -193,6 +175,7 @@ header {
   background: none;
   border: 0;
   cursor: pointer;
+  white-space: nowrap;
   transition: color 0.25s;
 }
 
@@ -289,6 +272,13 @@ header {
   }
 }
 
+@media (min-width: 1024px) and (max-width: 1200px) {
+  .nav-link {
+    padding: 10px 8px;
+    font-size: 15px;
+  }
+}
+
 @media (max-width: 575px) {
   .brand-logo {
     height: 50px;
@@ -319,5 +309,24 @@ header {
 .dd-item:focus-visible {
   background: transparent;
   color: var(--nav-accent);
+}
+
+.dd-all {
+  margin-bottom: 4px;
+  border-bottom: 1px solid var(--line);
+  font-weight: 700;
+}
+
+.dd-lang {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.dd-item.active {
+  color: var(--nav-accent);
+  font-weight: 700;
+  background: color-mix(in srgb, var(--nav-accent) 14%, transparent);
 }
 </style>

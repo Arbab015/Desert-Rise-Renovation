@@ -6,7 +6,6 @@ import { services } from '@/data/services'
 import { useServicesState } from '@/composables/useServicesState'
 import {
   EMAIL,
-  PHONE_MOBILE,
   PHONE_MOBILE_LABEL,
   PHONE_OFFICE,
   PHONE_OFFICE_LABEL,
@@ -154,7 +153,7 @@ function submit() {
         <div class="map-box">
           <div class="map-label">
             <AppIcon name="mapPin" :size="14" />
-            <span>M&S Business Center</span>
+            <span>{{ $t('contact.address') }}</span>
           </div>
           <iframe
             class="map-frame"
@@ -367,7 +366,7 @@ function submit() {
   font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--gold-dark);
+  color: var(--goldd);
 }
 :global([data-theme='dark'] .form-tag) {
   color: var(--gold-light);
@@ -460,7 +459,7 @@ function submit() {
   font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--gold-dark);
+  color: var(--goldd);
 }
 :global([data-theme='dark'] .map-tag) {
   color: var(--gold-light);

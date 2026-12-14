@@ -6,20 +6,47 @@ const props = defineProps({
   maxHeight: { type: String, default: '' },
 })
 const open = ref(false)
+// After a click closes the menu, suppress hover-to-open until the pointer re-enters,
+// so the menu does not pop back open while the cursor is still over it.
+const hoverLock = ref(false)
 const root = ref(null)
+
+const blurActive = () => {
+  const el = document.activeElement
+  if (el && root.value?.contains(el)) el.blur()
+}
 const close = () => {
   open.value = false
+  hoverLock.value = true
+  blurActive()
+}
+const toggle = () => {
+  if (open.value) {
+    close()
+  } else {
+    hoverLock.value = false
+    open.value = true
+  }
+}
+const onEnter = () => {
+  hoverLock.value = false
 }
 const onDocClick = (e) => {
-  if (root.value && !root.value.contains(e.target)) close()
+  if (root.value && !root.value.contains(e.target) && open.value) close()
 }
 onMounted(() => document.addEventListener('click', onDocClick))
 onBeforeUnmount(() => document.removeEventListener('click', onDocClick))
 </script>
 
 <template>
-  <div ref="root" class="dd group relative" :class="{ 'is-open': open }" @keydown.esc="close">
-    <slot name="trigger" :open="open" :toggle="() => (open = !open)" />
+  <div
+    ref="root"
+    class="dd group relative"
+    :class="{ 'is-open': open, 'hover-lock': hoverLock }"
+    @keydown.esc="close"
+    @mouseenter="onEnter"
+  >
+    <slot name="trigger" :open="open" :toggle="toggle" />
     <div
       class="dd-menu"
       :class="[align === 'end' ? 'dd-end' : 'dd-start', { 'dd-scroll': props.maxHeight }]"
@@ -79,6 +106,11 @@ onBeforeUnmount(() => document.removeEventListener('click', onDocClick))
     visibility: visible;
     transform: none;
   }
+}
+.dd.hover-lock:hover .dd-menu {
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(8px);
 }
 .dd.is-open .dd-menu,
 .dd:focus-within .dd-menu {

@@ -87,10 +87,18 @@ const run = (ms = SLIDE_MS) => {
   left = ms
   if (!paused.value) timer = setTimeout(() => go(i.value + 1), ms)
 }
-function go(n) {
+function go(n, restartAudio = false) {
   i.value = (n + slides.length) % slides.length
   const v = videoEls.value[i.value]
   if (v) v.currentTime = 0
+  if (restartAudio && audio.value) {
+    try {
+      audio.value.currentTime = 0
+    } catch {
+      // ignore: audio metadata may not be ready yet
+    }
+    syncSound()
+  }
   nextTick(() => {
     const seg = segEls.value[i.value]
     if (!seg) return
@@ -201,18 +209,18 @@ onBeforeUnmount(() => {
             <div class="bar">
               <div class="segs">
                 <button v-for="(_, n) in slides" :key="n" :ref="(el) => setSeg(el, n)" class="seg"
-                  :class="{ done: n < i, cur: n === i }" :aria-label="$t('hero.goTo', { n: n + 1 })" @click="go(n)">
+                  :class="{ done: n < i, cur: n === i }" :aria-label="$t('hero.goTo', { n: n + 1 })" @click="go(n, true)">
                   <i />
                 </button>
               </div>
               <div class="btns">
-                <button class="ctl" :aria-label="$t('hero.prev')" @click="go(i - 1)">
+                <button class="ctl" :aria-label="$t('hero.prev')" @click="go(i - 1, true)">
                   <AppIcon name="prev" :size="16" class="flip-rtl" />
                 </button>
                 <button class="ctl" :aria-label="paused ? $t('hero.play') : $t('hero.pause')" @click="toggle">
                   <AppIcon :name="paused ? 'play' : 'pause'" :size="16" />
                 </button>
-                <button class="ctl" :aria-label="$t('hero.next')" @click="go(i + 1)">
+                <button class="ctl" :aria-label="$t('hero.next')" @click="go(i + 1, true)">
                   <AppIcon name="next" :size="16" class="flip-rtl" />
                 </button>
                 <button class="ctl sound" :class="{ on: !muted }"
@@ -302,10 +310,33 @@ onBeforeUnmount(() => {
   gap: 10px;
   padding: 16px 28px;
   color: #1b1405;
-  background: linear-gradient(135deg, var(--goldd), var(--gold2));
+  background-image: linear-gradient(135deg, var(--goldd), var(--gold) 45%, var(--gold2));
+  background-size: 200% 100%;
   font-size: 17px;
   font-weight: 600;
   box-shadow: 0 12px 24px -10px rgba(184, 146, 58, 0.7);
+  transition:
+    transform 0.28s ease,
+    box-shadow 0.28s ease,
+    background-position 0.45s ease;
+}
+
+.cta .gold :deep(svg) {
+  transition: transform 0.28s ease;
+}
+
+.cta .gold:hover {
+  transform: translateY(-3px);
+  background-position: 100% 0;
+  box-shadow: 0 18px 32px -12px rgba(184, 146, 58, 0.85);
+}
+
+.cta .gold:hover :deep(svg) {
+  transform: translateX(4px);
+}
+
+[dir='rtl'] .cta .gold:hover :deep(svg) {
+  transform: scaleX(-1) translateX(4px);
 }
 
 .cta .ghost {
@@ -314,6 +345,20 @@ onBeforeUnmount(() => {
   color: var(--ink);
   font-size: 17px;
   font-weight: 600;
+  transition:
+    transform 0.28s ease,
+    background-color 0.28s ease,
+    border-color 0.28s ease,
+    color 0.28s ease,
+    box-shadow 0.28s ease;
+}
+
+.cta .ghost:hover {
+  transform: translateY(-3px);
+  border-color: var(--gold);
+  background: color-mix(in srgb, var(--gold) 15%, transparent);
+  color: var(--ink);
+  box-shadow: 0 18px 30px -18px rgba(11, 31, 51, 0.4);
 }
 
 .media {
@@ -458,7 +503,7 @@ onBeforeUnmount(() => {
 .vans {
   position: relative;
   z-index: 3;
-  aspect-ratio: 100 / 47;
+  aspect-ratio: 100 / 41;
   margin: -7.5% 32px 26px;
   perspective: 900px;
 }
@@ -466,8 +511,8 @@ onBeforeUnmount(() => {
 .tv {
   position: absolute;
   top: 0;
-  left: 32%;
-  width: 36%;
+  left: 34.5%;
+  width: 31%;
   aspect-ratio: 4/5;
   margin: 0;
   transition:

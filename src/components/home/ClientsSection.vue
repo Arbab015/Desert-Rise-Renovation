@@ -9,21 +9,18 @@ const clients = [
     name: 'Birchfort',
     logo: logoBirchfort,
     href: 'https://www.instagram.com/birchfort?lqvp=MTBoMHJ1NHhrNGdhOA==',
-    fit: 'contain',
   },
   {
     key: 'nextNest',
     name: 'Next Nest Properties',
     logo: logoNextNest,
     href: 'https://www.instagram.com/next_nest_properties?cnvx=MW9tamkydjFqczE5Zw==',
-    fit: 'cover',
   },
   {
     key: 'mtm',
     name: 'MTM Properties L.L.C',
     logo: logoMtm,
     href: 'https://www.instagram.com/mtm_propertiesdxb?dmpr=b3VmbHl6ZXF1c2tn',
-    fit: 'cover',
   },
 ]
 
@@ -55,7 +52,6 @@ const REPEAT = 4
               v-for="c in clients"
               :key="`${m}-${c.key}`"
               class="logo-item"
-              :class="c.fit"
               :href="c.href"
               target="_blank"
               rel="noopener noreferrer"
@@ -69,7 +65,7 @@ const REPEAT = 4
                   :src="c.logo"
                   :alt="c.name"
                   class="client-logo"
-                  :class="c.fit"
+                  :class="{ 'logo-cropped': c.key === 'birchfort' }"
                   loading="lazy"
                 />
               </span>
@@ -145,48 +141,34 @@ const REPEAT = 4
   display: grid;
   place-items: center;
   width: 100%;
-  height: 92px;
+  height: 108px;
+  padding: 16px 22px;
+  border-radius: 16px;
+  border: 1px solid transparent;
+  background: transparent;
+  box-shadow: none;
+}
+:global([data-theme='dark'] .logo-media) {
+  background: #fff;
+  border-color: var(--line);
+  box-shadow: 0 16px 32px -26px var(--sh);
 }
 .client-logo {
   display: block;
-  max-width: 180px;
+  width: 100%;
+  height: 100%;
+  max-width: 190px;
   max-height: 80px;
-  width: auto;
-  height: auto;
   object-fit: contain;
-  filter: grayscale(12%);
-  opacity: 0.94;
-  transition:
-    transform 0.4s ease,
-    filter 0.4s ease,
-    opacity 0.4s ease;
+  transition: transform 0.4s ease;
 }
-.client-logo.cover {
-  width: 82px;
-  height: 82px;
-  max-width: 82px;
-  max-height: 82px;
-  object-fit: cover;
-  border-radius: 20px;
-  box-shadow: 0 10px 22px -14px rgba(0, 0, 0, 0.45);
+.client-logo.logo-cropped {
+  object-view-box: inset(42.5% 12.5% 42.75% 13.75%);
+  max-width: 150px;
+  max-height: 58px;
 }
 .logo-item:hover .client-logo {
-  transform: scale(1.06);
-  filter: none;
-  opacity: 1;
-}
-:global([data-theme='dark'] .logo-item.contain .logo-media) {
-  width: fit-content;
-  height: auto;
-  margin-inline: auto;
-  padding: 12px 18px;
-  border-radius: 18px;
-  background: #fff;
-  box-shadow: 0 16px 30px -18px rgba(0, 0, 0, 0.7);
-}
-:global([data-theme='dark'] .logo-item.contain .client-logo) {
-  filter: none;
-  opacity: 1;
+  transform: scale(1.05);
 }
 .client-name {
   color: var(--ink);
@@ -199,7 +181,7 @@ const REPEAT = 4
   transition: color 0.3s ease;
 }
 .logo-item:hover .client-name {
-  color: var(--gold-dark);
+  color: var(--goldd);
 }
 :global([data-theme='dark'] .logo-item:hover .client-name) {
   color: var(--gold-light);
@@ -230,17 +212,12 @@ const REPEAT = 4
     padding: 12px 22px;
   }
   .logo-media {
-    height: 80px;
+    height: 92px;
+    padding: 14px 18px;
   }
   .client-logo {
-    max-height: 68px;
+    max-height: 66px;
     max-width: 150px;
-  }
-  .client-logo.cover {
-    width: 72px;
-    height: 72px;
-    max-width: 72px;
-    max-height: 72px;
   }
   .logo-track {
     animation-duration: 26s;

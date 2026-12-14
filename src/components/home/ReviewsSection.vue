@@ -1,6 +1,7 @@
 ﻿<script setup>
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import AppIcon from '@/components/ui/AppIcon.vue'
+import ReviewModal from '@/components/ui/ReviewModal.vue'
 import logoBirchfort from '@/assets/images/Clients logo/Birchfort.png'
 import logoMtm from '@/assets/images/Clients logo/MTM Properties.jpeg'
 import logoNextNest from '@/assets/images/Clients logo/Next nest.jpeg'
@@ -16,6 +17,7 @@ const reviews = [
 const current = ref(0)
 const perView = ref(3)
 const touchStartX = ref(0)
+const showReview = ref(false)
 
 function updatePerView() {
   const w = window.innerWidth
@@ -72,13 +74,18 @@ onBeforeUnmount(() => {
             <h2 class="h2">{{ $t('reviews.heading') }}</h2>
             <p class="lead">{{ $t('reviews.lead') }}</p>
           </div>
-          <div v-if="canSlide" class="nav-btns">
-            <button class="nav-btn" type="button" :aria-label="$t('reviews.prev')" @click="prev">
-              <AppIcon name="prev" :size="20" />
+          <div class="head-actions">
+            <button class="review-btn" type="button" @click="showReview = true">
+              <span>{{ $t('reviews.leaveReview') }}</span>
             </button>
-            <button class="nav-btn" type="button" :aria-label="$t('reviews.next')" @click="next">
-              <AppIcon name="next" :size="20" />
-            </button>
+            <div v-if="canSlide" class="nav-btns">
+              <button class="nav-btn" type="button" :aria-label="$t('reviews.prev')" @click="prev">
+                <AppIcon name="prev" :size="20" />
+              </button>
+              <button class="nav-btn" type="button" :aria-label="$t('reviews.next')" @click="next">
+                <AppIcon name="next" :size="20" />
+              </button>
+            </div>
           </div>
         </div>
       </div>
@@ -150,6 +157,7 @@ onBeforeUnmount(() => {
           @click="goTo(n - 1)"
         />
       </div>
+      <ReviewModal :open="showReview" @close="showReview = false" />
     </div>
   </section>
 </template>
@@ -164,6 +172,15 @@ onBeforeUnmount(() => {
   justify-content: space-between;
   gap: 24px;
 }
+.head-actions { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; justify-content: flex-end; }
+.review-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px; padding: 12px 22px; border-radius: 999px;
+  border: 1px solid transparent; background: linear-gradient(135deg, var(--goldd), var(--gold) 45%, var(--gold2));
+  color: #1a1407; font-size: 13px; font-weight: 700; text-decoration: none; white-space: nowrap; cursor: pointer;
+  box-shadow: 0 10px 24px -14px rgba(176, 132, 36, 0.65);
+  transition: transform .25s ease, box-shadow .25s ease, filter .25s ease;
+}
+.review-btn:hover { transform: translateY(-2px); filter: saturate(1.03) brightness(0.98); box-shadow: 0 14px 28px -14px rgba(176, 132, 36, 0.8); }
 .nav-btns {
   display: flex;
   align-items: center;
@@ -186,7 +203,7 @@ onBeforeUnmount(() => {
   transform: translateY(-2px);
   border-color: color-mix(in srgb, var(--gold) 60%, var(--line));
   background: color-mix(in srgb, var(--gold) 10%, var(--sf));
-  color: var(--gold-dark);
+  color: var(--goldd);
 }
 .nav-btn:focus-visible,
 .dot-btn:focus-visible {
@@ -309,7 +326,7 @@ onBeforeUnmount(() => {
   width: 44px;
   height: 44px;
   border-radius: 14px;
-  color: var(--gold-dark);
+  color: var(--goldd);
   background: color-mix(in srgb, var(--gold) 12%, transparent);
 }
 :global([data-theme='dark'] .quote-mark) {
@@ -388,7 +405,7 @@ onBeforeUnmount(() => {
   border-radius: 999px;
 }
 .review-body-wrap::-webkit-scrollbar-thumb:hover {
-  background: var(--gold-dark);
+  background: var(--goldd);
 }
 .review-body {
   margin: 0;
@@ -422,7 +439,7 @@ onBeforeUnmount(() => {
 }
 .dot-btn.active {
   width: 28px;
-  background: linear-gradient(90deg, var(--gold-dark), var(--gold));
+  background: linear-gradient(90deg, var(--goldd), var(--gold));
 }
 
 @media (max-width: 1200px) {
@@ -438,9 +455,7 @@ onBeforeUnmount(() => {
     align-items: flex-start;
     flex-direction: column;
   }
-  .nav-btns {
-    align-self: flex-end;
-  }
+  .head-actions { width: 100%; justify-content: space-between; }
   .review-slide {
     flex-basis: 100%;
     padding: 4px 4px;
@@ -460,5 +475,9 @@ onBeforeUnmount(() => {
   .review-body-wrap {
     max-height: 200px;
   }
+}
+@media (max-width: 520px) {
+  .review-btn { width: 100%; justify-content: center; }
+  .nav-btns { margin-inline-start: auto; }
 }
 </style>

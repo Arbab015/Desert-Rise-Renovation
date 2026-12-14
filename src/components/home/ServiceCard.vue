@@ -208,7 +208,7 @@ h3 {
   transition: color 0.3s ease;
 }
 .svc:hover h3 {
-  color: var(--gold-dark);
+  color: var(--goldd);
 }
 :global([data-theme='dark'] .svc:hover h3) {
   color: var(--gold-light);

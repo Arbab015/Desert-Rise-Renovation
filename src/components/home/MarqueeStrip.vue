@@ -3,7 +3,7 @@ import { services } from '@/data/services'
 </script>
 
 <template>
-  <div class="overflow-hidden bg-night py-4 whitespace-nowrap text-gold-light dark:border-y dark:border-[#f5dd91]"
+  <div class="marquee overflow-hidden bg-night py-4 whitespace-nowrap text-gold-light dark:border-y dark:border-[#f5dd91]"
     aria-hidden="true">
     <div
       class="inline-block animate-ticker font-display text-xl hover:[animation-play-state:paused] rtl:[animation-direction:reverse]">
@@ -15,3 +15,9 @@ import { services } from '@/data/services'
     </div>
   </div>
 </template>
+
+<style scoped>
+:global([data-theme='dark'] .marquee) {
+  border-block-width: 0.5px;
+}
+</style>

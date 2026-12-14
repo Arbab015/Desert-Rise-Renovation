@@ -8,6 +8,9 @@ import {
   EMAIL,
   FACEBOOK_URL,
   INSTAGRAM_URL,
+  LINKEDIN_URL,
+  OFFICE_MAP_EMBED,
+  OFFICE_MAP_LINK,
   PHONE_MOBILE,
   PHONE_MOBILE_LABEL,
   PHONE_OFFICE,
@@ -19,13 +22,12 @@ import logoLight from '@/assets/images/logo-light.png'
 
 const { locale } = useI18n()
 const navLinks = [
-  ['home', '#home'],
-  ['about', '#about'],
-  ['services', '#services'],
-  ['team', '#team'],
-  ['process', '#process'],
-  ['reviews', '#reviews'],
-  ['contact', '#contact'],
+  ['home', '/'],
+  ['about', '/about'],
+  ['mission', '/mission'],
+  ['team', '/team'],
+  ['testimonials', '/testimonials'],
+  ['contact', '/contact'],
 ]
 const popular = services.filter((s) => popularIds.includes(s.id))
 </script>
@@ -34,119 +36,171 @@ const popular = services.filter((s) => popularIds.includes(s.id))
   <footer class="bg-gradient-to-br from-night via-night to-night-2 text-[15px] text-[#cfc6ad]">
     <div class="h-1 bg-gradient-to-r from-night-2 via-gold to-gold-light" />
     <div
-      class="container-x footer-grid grid gap-10 pt-16 pb-14 sm:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_1fr_1.2fr]"
+      class="container-x footer-grid grid gap-10 pt-16 pb-14 sm:grid-cols-2 lg:grid-cols-[1.35fr_.8fr_.9fr_1fr_1.15fr]"
     >
-      <div v-reveal class="footer-brand sm:col-span-2 lg:col-span-1">
-        <RouterLink to="/" class="footer-logo-link" aria-label="Desert Rise home">
-          <img :src="logoLight" alt="Desert Rise Renovation" class="footer-logo" decoding="async" />
-        </RouterLink>
-        <p class="mt-5 max-w-[34ch] leading-7">{{ $t('footer.description') }}</p>
-        <div class="mt-6 flex flex-wrap gap-2.5">
-          <button
-            v-for="l in [
-              ['en', 'English'],
-              ['ar', 'العربية'],
-            ]"
-            :key="l[0]"
-            class="lang-pill"
-            :class="{ on: locale === l[0] }"
-            @click="setLocale(l[0])"
-          >
-            {{ l[1] }}
-          </button>
+      <div class="footer-brand-col sm:col-span-2 lg:col-span-1">
+        <div v-reveal class="footer-brand">
+          <RouterLink to="/" class="footer-logo-link" aria-label="Desert Rise home">
+            <img
+              :src="logoLight"
+              alt="Desert Rise Renovation"
+              class="footer-logo"
+              decoding="async"
+            />
+          </RouterLink>
+          <p class="mt-5 max-w-[34ch] leading-7">{{ $t('footer.description') }}</p>
+          <div class="mt-6 flex flex-wrap gap-2.5">
+            <button
+              v-for="l in [
+                ['en', 'English'],
+                ['ar', 'العربية'],
+              ]"
+              :key="l[0]"
+              class="lang-pill"
+              :class="{ on: locale === l[0] }"
+              @click="setLocale(l[0])"
+            >
+              {{ l[1] }}
+            </button>
+          </div>
+        </div>
+        <div v-reveal="120" class="footer-follow">
+          <p class="follow-label">{{ $t('footer.followUs') }}</p>
+          <div class="flex flex-wrap gap-2 sm:gap-3">
+            <a
+              :href="FACEBOOK_URL"
+              target="_blank"
+              rel="noopener"
+              class="social bg-[#1877F2] text-white"
+              :aria-label="$t('a11y.facebook')"
+              ><AppIcon name="facebook"
+            /></a>
+            <a
+              :href="INSTAGRAM_URL"
+              target="_blank"
+              rel="noopener"
+              class="social bg-gradient-to-br from-[#f58529] via-[#dd2a7b] to-[#515bd4] text-white"
+              :aria-label="$t('a11y.instagram')"
+              ><AppIcon name="instagram"
+            /></a>
+            <a
+              :href="TIKTOK_URL"
+              target="_blank"
+              rel="noopener"
+              class="social bg-[#111827] text-white ring-1 ring-white/15"
+              :aria-label="$t('a11y.tiktok')"
+              ><AppIcon name="tiktok"
+            /></a>
+          </div>
         </div>
       </div>
 
       <div v-reveal="80" class="footer-nav">
         <h4 class="foot-h">{{ $t('footer.navigation') }}</h4>
         <ul class="foot-list">
-          <li v-for="[k, h] in navLinks" :key="k">
+          <li v-for="[k, path] in navLinks" :key="k">
             <AppIcon name="chevronRight" :size="12" class="foot-arrow" />
-            <RouterLink :to="{ path: '/', hash: h }">{{ $t(`nav.${k}`) }}</RouterLink>
+            <RouterLink :to="path">{{ $t(`nav.${k}`) }}</RouterLink>
           </li>
         </ul>
       </div>
-      <div v-reveal="160" class="footer-services">
-        <h4 class="foot-h">{{ $t('footer.services') }}</h4>
-        <ul class="foot-list desktop-only">
-          <li>
-            <RouterLink :to="{ path: '/', hash: '#services' }">{{
-              $t('services.tabs.all')
-            }}</RouterLink>
-          </li>
-        </ul>
-        <ul class="foot-list mobile-only">
-          <li v-for="s in services" :key="s.id">
-            <AppIcon name="chevronRight" :size="12" class="foot-arrow" />
-            <RouterLink :to="`/services/${s.id}`">{{
-              $t(`services.items.${s.id}.name`)
-            }}</RouterLink>
-          </li>
-        </ul>
-      </div>
-      <div v-reveal="240" class="footer-popular">
+      <div v-reveal="140" class="footer-popular">
         <h4 class="foot-h">{{ $t('footer.popular') }}</h4>
         <ul class="foot-list">
           <li v-for="s in popular" :key="s.id">
-            <RouterLink :to="{ path: '/', hash: '#services' }">{{
-              $t(`services.items.${s.id}.name`)
-            }}</RouterLink>
+            <AppIcon name="chevronRight" :size="12" class="foot-arrow" />
+            <RouterLink :to="`/services/${s.id}`">{{ $t(`services.items.${s.id}.name`) }}</RouterLink>
           </li>
         </ul>
       </div>
-      <div v-reveal="320" class="footer-contact">
-        <h4 class="foot-h">{{ $t('footer.contact') }}</h4>
-        <ul class="foot-list">
-          <li dir="ltr" class="text-start">
-            <a :href="`tel:${PHONE_MOBILE}`">{{ PHONE_MOBILE_LABEL }}</a>
+      <div v-reveal="200" class="footer-services">
+        <h4 class="foot-h">{{ $t('footer.services') }}</h4>
+        <ul class="foot-list services-list">
+          <li v-for="s in services" :key="s.id">
+            <AppIcon name="chevronRight" :size="12" class="foot-arrow" />
+            <RouterLink :to="`/services/${s.id}`">{{ $t(`services.items.${s.id}.name`) }}</RouterLink>
           </li>
-          <li dir="ltr" class="text-start">
-            <a :href="`tel:${PHONE_OFFICE}`">{{ PHONE_OFFICE_LABEL }}</a>
-          </li>
-          <li>
-            <a :href="`mailto:${EMAIL}`">{{ EMAIL }}</a>
-          </li>
-          <li>
-            <a :href="whatsappLink()" target="_blank" rel="noopener">{{ $t('footer.whatsapp') }}</a>
-          </li>
-          <li class="text-[#9b927a]">{{ $t('contact.locationValue') }}</li>
-          <li class="leading-6 text-[#9b927a]">{{ $t('footer.hours') }}</li>
         </ul>
-        <p class="follow-label">{{ $t('footer.followUs') }}</p>
-        <div class="flex flex-wrap gap-3">
-          <a
-            :href="FACEBOOK_URL"
-            target="_blank"
-            rel="noopener"
-            class="social bg-[#1877F2] text-white"
-            :aria-label="$t('a11y.facebook')"
-            ><AppIcon name="facebook"
-          /></a>
-          <a
-            :href="INSTAGRAM_URL"
-            target="_blank"
-            rel="noopener"
-            class="social bg-gradient-to-br from-[#f58529] via-[#dd2a7b] to-[#515bd4] text-white"
-            :aria-label="$t('a11y.instagram')"
-            ><AppIcon name="instagram"
-          /></a>
-          <a
-            :href="TIKTOK_URL"
-            target="_blank"
-            rel="noopener"
-            class="social bg-[#111827] text-white ring-1 ring-white/15"
-            :aria-label="$t('a11y.tiktok')"
-            ><AppIcon name="tiktok"
-          /></a>
+      </div>
+      <div class="footer-contact-col sm:col-span-2 lg:col-span-1">
+        <div v-reveal="240" class="footer-contact">
+          <h4 class="foot-h">{{ $t('footer.contact') }}</h4>
+          <ul class="foot-list">
+            <li dir="ltr" class="text-start">
+              <a :href="`tel:${PHONE_MOBILE}`">{{ PHONE_MOBILE_LABEL }}</a>
+            </li>
+            <li dir="ltr" class="text-start">
+              <a :href="`tel:${PHONE_OFFICE}`">{{ PHONE_OFFICE_LABEL }}</a>
+            </li>
+            <li>
+              <a :href="`mailto:${EMAIL}`">{{ EMAIL }}</a>
+            </li>
+            <li>
+              <a :href="whatsappLink()" target="_blank" rel="noopener">{{
+                $t('footer.whatsapp')
+              }}</a>
+            </li>
+          </ul>
+        </div>
+        <div v-reveal="280" class="footer-location">
+          <ul class="foot-list location-list">
+            <li class="text-[#9b927a]">{{ $t('contact.locationValue') }}</li>
+            <li class="leading-6 text-[#9b927a]">{{ $t('footer.hours') }}</li>
+          </ul>
+
+          <div class="footer-map">
+            <div class="footer-map-head">
+              <span class="footer-map-pin"><AppIcon name="mapPin" :size="15" /></span>
+              <span class="footer-map-title">
+                <strong>{{ $t('contact.address') }}</strong>
+                <span>{{ $t('contact.location') }}</span>
+              </span>
+              <span class="footer-map-badge">
+                <span>Maps</span>
+                <AppIcon name="arrowUpRight" :size="13" />
+              </span>
+            </div>
+            <div class="footer-map-canvas">
+              <iframe
+                :src="OFFICE_MAP_EMBED"
+                :title="$t('contact.mapTitle')"
+                loading="lazy"
+                referrerpolicy="no-referrer-when-downgrade"
+                tabindex="-1"
+                aria-hidden="true"
+              ></iframe>
+              <a
+                class="footer-map-link"
+                :href="OFFICE_MAP_LINK"
+                target="_blank"
+                rel="noopener noreferrer"
+                :aria-label="$t('contact.directions')"
+                :title="$t('contact.directions')"
+              ></a>
+            </div>
+          </div>
         </div>
       </div>
     </div>
     <div class="border-t border-white/10">
-      <div
-        class="container-x flex flex-wrap justify-between gap-4 py-6 pe-0 text-sm text-[#b8af96] sm:pe-24"
-      >
-        <span>{{ $t('footer.copyright') }}</span
-        ><span>{{ $t('footer.tagline') }}</span>
+      <div class="container-x footer-bottom pe-0 text-sm text-[#b8af96] sm:pe-24">
+        <span class="footer-copy">{{ $t('footer.copyright') }}</span>
+        <nav class="footer-legal" :aria-label="$t('footer.legal')">
+          <RouterLink to="/terms-and-conditions">{{ $t('footer.terms') }}</RouterLink>
+          <RouterLink to="/privacy-policy">{{ $t('footer.privacy') }}</RouterLink>
+          <RouterLink to="/disclaimer">{{ $t('footer.disclaimer') }}</RouterLink>
+        </nav>
+        <a
+          class="footer-linkedin"
+          :href="LINKEDIN_URL"
+          target="_blank"
+          rel="noopener noreferrer"
+          :aria-label="$t('a11y.developedBy')"
+          :title="$t('a11y.developedBy')"
+        >
+          <span>{{ $t('footer.developedBy') }} Arbab Khalid</span>
+          <AppIcon name="linkedin" :size="17" />
+        </a>
       </div>
     </div>
   </footer>
@@ -189,7 +243,10 @@ const popular = services.filter((s) => popularIds.includes(s.id))
 .foot-list a {
   display: inline-block;
   min-width: 0;
-  overflow-wrap: anywhere;
+  max-width: 100%;
+  overflow-wrap: break-word;
+  word-break: normal;
+  line-height: 1.45;
   color: #e8e0c8;
   transition:
     color 0.25s,
@@ -202,41 +259,66 @@ const popular = services.filter((s) => popularIds.includes(s.id))
 [dir='rtl'] .foot-list a:hover {
   transform: translateX(-5px);
 }
+.footer-brand-col,
+.footer-contact-col {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.footer-location {
+  margin-top: 20px;
+}
+.location-list li {
+  line-height: 1.6;
+}
 .foot-arrow {
   display: none;
   flex: none;
   color: var(--gold2);
 }
-.mobile-only {
-  display: none;
-}
 @media (max-width: 767px) {
   .footer-grid {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     column-gap: 1.25rem;
-    row-gap: 1.5rem;
+    row-gap: 1.75rem;
+  }
+  .footer-brand-col,
+  .footer-contact-col {
+    display: contents;
   }
   .footer-brand {
     grid-column: 1 / -1;
+    grid-row: 1;
   }
   .footer-nav {
     grid-column: 1;
     grid-row: 2;
   }
-  .footer-contact {
-    grid-column: 1;
-    grid-row: 3;
+  .footer-popular {
+    grid-column: 2;
+    grid-row: 2;
   }
   .footer-services {
+    grid-column: 1 / -1;
+    grid-row: 3;
+  }
+  .footer-contact {
+    grid-column: 1;
+    grid-row: 4;
+  }
+  .footer-follow {
     grid-column: 2;
-    grid-row: 2 / span 2;
+    grid-row: 4;
   }
-  .footer-popular,
-  .desktop-only {
-    display: none;
+  .footer-location {
+    grid-column: 1 / -1;
+    grid-row: 5;
+    margin-top: 0;
   }
-  .mobile-only {
-    display: grid;
+  .services-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 1.25rem;
+    row-gap: 0;
   }
   .foot-h {
     margin-bottom: 0;
@@ -268,6 +350,22 @@ const popular = services.filter((s) => popularIds.includes(s.id))
   .foot-arrow {
     display: block;
   }
+  .footer-follow {
+    --social-size: 40px;
+    --social-radius: 11px;
+  }
+  .location-list li {
+    padding-block: 4px;
+  }
+}
+@media (max-width: 420px) {
+  .footer-follow {
+    --social-size: 36px;
+    --social-radius: 10px;
+  }
+  .foot-list a {
+    font-size: 14px;
+  }
 }
 .lang-pill {
   padding: 9px 18px;
@@ -293,12 +391,112 @@ const popular = services.filter((s) => popularIds.includes(s.id))
   font-weight: 600;
   color: #fff;
 }
+.footer-map {
+  margin-top: 20px;
+  overflow: hidden;
+  border: 1px solid rgb(255 255 255 / 0.14);
+  border-radius: 14px;
+  background: rgb(255 255 255 / 0.04);
+  box-shadow: 0 18px 34px -24px rgb(0 0 0 / 0.7);
+}
+.footer-map-head {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 9px 11px;
+  background: rgb(255 255 255 / 0.05);
+  border-bottom: 1px solid rgb(255 255 255 / 0.1);
+}
+.footer-map-pin {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  color: #14110a;
+  background: linear-gradient(145deg, var(--gold2), var(--gold));
+}
+.footer-map-title {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.25;
+}
+.footer-map-title strong {
+  font-size: 12px;
+  font-weight: 700;
+  color: #fff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.footer-map-title span {
+  font-size: 10.5px;
+  color: #9b927a;
+}
+.footer-map-badge {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 3px;
+  margin-inline-start: auto;
+  padding: 4px 8px;
+  border: 1px solid rgb(255 255 255 / 0.18);
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--gold2);
+}
+.footer-map-canvas {
+  position: relative;
+  height: 152px;
+}
+.footer-map-canvas iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  pointer-events: none;
+  filter: saturate(0.9) contrast(1.05);
+}
+.footer-map-link {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+}
+.footer-map-link:focus-visible {
+  outline: 2px solid var(--gold2);
+  outline-offset: -3px;
+}
+.footer-map:hover {
+  border-color: color-mix(in srgb, var(--gold) 55%, transparent);
+}
+@keyframes footer-pin-pulse {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-2px);
+  }
+}
+.footer-map-pin {
+  animation: footer-pin-pulse 2.8s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .footer-map-pin {
+    animation: none;
+  }
+}
 .social {
   display: grid;
   place-items: center;
-  width: 52px;
-  height: 52px;
-  border-radius: 14px;
+  width: var(--social-size, 52px);
+  height: var(--social-size, 52px);
+  border-radius: var(--social-radius, 14px);
   transition:
     transform 0.3s,
     box-shadow 0.3s;
@@ -306,5 +504,74 @@ const popular = services.filter((s) => popularIds.includes(s.id))
 .social:hover {
   transform: translateY(-4px) rotate(-4deg);
   box-shadow: 0 14px 24px -10px rgb(0 0 0 / 0.6);
+}
+.footer-legal {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+}
+.footer-legal a {
+  color: #b8af96;
+  transition: color 0.25s;
+}
+.footer-legal a:hover {
+  color: var(--gold2);
+}
+.footer-bottom {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding-block: 22px;
+  text-align: center;
+}
+.footer-linkedin {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: #e8e0c8;
+  font-weight: 600;
+  transition: color 0.25s;
+}
+.footer-linkedin:hover {
+  color: var(--gold2);
+}
+@media (min-width: 640px) {
+  .footer-bottom {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 18px;
+    text-align: start;
+  }
+  .footer-copy {
+    justify-self: start;
+  }
+  .footer-legal {
+    justify-content: center;
+  }
+  .footer-linkedin {
+    justify-self: end;
+  }
+}
+@media (max-width: 767px) {
+  .follow-label {
+    margin: 0;
+    padding-bottom: 12px;
+    position: relative;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.5;
+  }
+  .follow-label::after {
+    content: '';
+    position: absolute;
+    inset-inline-start: 0;
+    bottom: 0;
+    width: 36px;
+    height: 2px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--gold), var(--gold-light));
+  }
 }
 </style>
