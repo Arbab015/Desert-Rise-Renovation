@@ -56,10 +56,6 @@ const pad = (n) => String(n).padStart(2, '0')
               {{ $t('pages.about.teamCta') }}
               <AppIcon name="arrow" :size="16" class="flip-rtl" />
             </RouterLink>
-            <RouterLink to="/mission" class="about-link">
-              {{ $t('nav.mission') }}
-              <AppIcon name="arrow" :size="16" class="flip-rtl" />
-            </RouterLink>
           </div>
         </div>
 
@@ -689,6 +685,20 @@ const pad = (n) => String(n).padStart(2, '0')
 @media (max-width: 640px) {
   .about-actions {
     gap: 16px;
+  }
+  .about-badge {
+    inset-inline-start: 10px;
+    bottom: 10px;
+    padding: 8px 10px;
+    gap: 1px;
+    border-radius: 12px;
+  }
+  .about-badge strong {
+    font-size: 20px;
+  }
+  .about-badge span {
+    font-size: 9px;
+    letter-spacing: 0.04em;
   }
   .principles {
     grid-template-columns: 1fr;

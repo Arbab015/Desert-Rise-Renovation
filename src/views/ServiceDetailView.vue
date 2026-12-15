@@ -902,7 +902,7 @@ onBeforeUnmount(() => {
 }
 .side-links {
   display: grid;
-  gap: 6px;
+  gap: 2px;
   max-height: 420px;
   overflow: auto;
   padding-inline-end: 6px;
@@ -926,13 +926,14 @@ onBeforeUnmount(() => {
 .side-link {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 12px 10px;
-  border-radius: 12px;
+  gap: 10px;
+  padding: 9px 8px;
+  border-radius: 10px;
   color: var(--ink);
   text-decoration: none;
   font-weight: 500;
   font-size: 14px;
+  line-height: 1.35;
   transition:
     background 0.25s ease,
     color 0.25s ease,
@@ -949,10 +950,10 @@ onBeforeUnmount(() => {
 .side-link-icon {
   display: grid;
   place-items: center;
-  width: 36px;
-  height: 36px;
+  width: 32px;
+  height: 32px;
   flex: none;
-  border-radius: 10px;
+  border-radius: 9px;
   background: linear-gradient(
     135deg,
     color-mix(in srgb, var(--gold) 22%, transparent),
@@ -1099,6 +1100,25 @@ onBeforeUnmount(() => {
     flex-basis: 72px;
     width: 72px;
     height: 54px;
+  }
+  .why-badge {
+    left: 10px;
+    bottom: 10px;
+    padding: 7px 10px;
+    gap: 2px;
+    border-radius: 10px;
+  }
+  [dir='rtl'] .why-badge {
+    left: auto;
+    right: 10px;
+  }
+  .why-badge strong {
+    font-size: 18px;
+  }
+  .why-badge span {
+    font-size: 9px;
+    letter-spacing: 0.03em;
+    line-height: 1.3;
   }
 }
 

@@ -19,7 +19,6 @@
     "ourClients": "Our Clients",
     "clientReviews": "Client Reviews",
     "allTestimonials": "All testimonials",
-    "mission": "Our Mission",
     "contact": "Contact",
     "talk": "Let's talk",
     "menu": "Menu",
@@ -755,37 +754,6 @@
       "clientsTitle": "Brands that rely on us",
       "clientsLead": "Property and holiday-home brands we work with every day.",
       "leaveReview": "Leave a review"
-    },
-    "mission": {
-      "eyebrow": "Our mission",
-      "title": "Better spaces, built with care",
-      "lead": "We exist to make renovation and maintenance simple, transparent and genuinely reliable for people in Dubai.",
-      "missionTitle": "Our mission",
-      "missionText": "To deliver renovation, fit-out and maintenance work that meets a standard we would want in our own homes: well planned, fairly priced, safely executed and finished properly the first time.",
-      "visionTitle": "Our vision",
-      "visionText": "To be the technical services partner Dubai homeowners and property managers recommend without hesitation, because the work and the experience are equally dependable.",
-      "valuesTitle": "Our values",
-      "values": {
-        "craft": {
-          "title": "Craftsmanship",
-          "desc": "We take pride in doing the job properly, not just quickly."
-        },
-        "honesty": {
-          "title": "Honesty",
-          "desc": "Clear scope, fair pricing and no surprises."
-        },
-        "care": {
-          "title": "Care",
-          "desc": "We treat your home, shop or office as if it were our own."
-        },
-        "reliability": {
-          "title": "Reliability",
-          "desc": "We show up, follow through and finish what we start."
-        }
-      },
-      "ctaTitle": "Have a project in mind?",
-      "ctaText": "Share your plans and we will help you move forward.",
-      "ctaButton": "Talk to us"
     },
     "contactPage": {
       "eyebrow": "Contact us",

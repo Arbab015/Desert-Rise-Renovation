@@ -24,12 +24,12 @@ const { locale } = useI18n()
 const navLinks = [
   ['home', '/'],
   ['about', '/about'],
-  ['mission', '/mission'],
   ['team', '/team'],
   ['testimonials', '/testimonials'],
   ['contact', '/contact'],
 ]
 const popular = services.filter((s) => popularIds.includes(s.id))
+const desktopServices = services.slice(0, 10)
 </script>
 
 <template>
@@ -115,8 +115,14 @@ const popular = services.filter((s) => popularIds.includes(s.id))
       </div>
       <div v-reveal="200" class="footer-services">
         <h4 class="foot-h">{{ $t('footer.services') }}</h4>
-        <ul class="foot-list services-list">
-          <li v-for="s in services" :key="s.id">
+        <ul class="foot-list services-list services-list-all">
+          <li v-for="s in desktopServices" :key="s.id">
+            <AppIcon name="chevronRight" :size="12" class="foot-arrow" />
+            <RouterLink :to="`/services/${s.id}`">{{ $t(`services.items.${s.id}.name`) }}</RouterLink>
+          </li>
+        </ul>
+        <ul class="foot-list services-list services-list-mobile">
+          <li v-for="s in popular" :key="`m-${s.id}`">
             <AppIcon name="chevronRight" :size="12" class="foot-arrow" />
             <RouterLink :to="`/services/${s.id}`">{{ $t(`services.items.${s.id}.name`) }}</RouterLink>
           </li>
@@ -276,6 +282,9 @@ const popular = services.filter((s) => popularIds.includes(s.id))
   flex: none;
   color: var(--gold2);
 }
+.services-list-mobile {
+  display: none;
+}
 @media (max-width: 767px) {
   .footer-grid {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -295,30 +304,30 @@ const popular = services.filter((s) => popularIds.includes(s.id))
     grid-row: 2;
   }
   .footer-popular {
+    display: none;
+  }
+  .footer-services {
     grid-column: 2;
     grid-row: 2;
   }
-  .footer-services {
-    grid-column: 1 / -1;
-    grid-row: 3;
-  }
   .footer-contact {
     grid-column: 1;
-    grid-row: 4;
+    grid-row: 3;
   }
   .footer-follow {
     grid-column: 2;
-    grid-row: 4;
+    grid-row: 3;
   }
   .footer-location {
     grid-column: 1 / -1;
-    grid-row: 5;
+    grid-row: 4;
     margin-top: 0;
   }
-  .services-list {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: 1.25rem;
-    row-gap: 0;
+  .services-list-all {
+    display: none;
+  }
+  .services-list-mobile {
+    display: grid;
   }
   .foot-h {
     margin-bottom: 0;

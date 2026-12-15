@@ -417,7 +417,7 @@ onBeforeUnmount(() => {
   position: absolute;
   z-index: 2;
   left: 32px;
-  bottom: calc(7.5cqw + 22px);
+  bottom: calc(7.5cqw + 10px);
   display: flex;
   height: 38px;
   align-items: center;
@@ -638,11 +638,42 @@ onBeforeUnmount(() => {
   }
 
   .badge {
-    top: 12px;
-    inset-inline-end: 12px;
-    height: 30px;
-    padding: 0 11px;
-    font-size: 11px;
+    top: 10px;
+    inset-inline-end: 10px;
+    height: 24px;
+    padding: 0 8px;
+    font-size: 9px;
+    letter-spacing: 0.03em;
+  }
+
+  .bar {
+    left: 10px;
+    height: 32px;
+    gap: 8px;
+    padding: 0 4px 0 10px;
+  }
+
+  .segs {
+    width: 72px;
+    gap: 4px;
+  }
+
+  .seg {
+    height: 3px;
+  }
+
+  .btns {
+    gap: 4px;
+  }
+
+  .ctl {
+    width: 24px;
+    height: 24px;
+  }
+
+  .ctl :deep(svg) {
+    width: 13px;
+    height: 13px;
   }
 
   .vans {
@@ -660,9 +691,10 @@ onBeforeUnmount(() => {
 
 @media (max-width: 420px) {
   .bar {
-    left: 10px;
-    gap: 8px;
-    padding-left: 12px;
+    left: 8px;
+    height: 30px;
+    gap: 6px;
+    padding: 0 4px 0 8px;
   }
 
   .segs {
@@ -670,7 +702,17 @@ onBeforeUnmount(() => {
   }
 
   .btns {
-    gap: 5px;
+    gap: 3px;
+  }
+
+  .ctl {
+    width: 22px;
+    height: 22px;
+  }
+
+  .ctl :deep(svg) {
+    width: 12px;
+    height: 12px;
   }
 }
 

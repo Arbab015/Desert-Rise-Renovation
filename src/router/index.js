@@ -1,10 +1,9 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import HomeView from '../views/HomeView.vue'
-import ServiceDetailView from '../views/ServiceDetailView.vue'
 import AboutView from '../views/AboutView.vue'
 import TeamView from '../views/TeamView.vue'
+import ServiceDetailView from '../views/ServiceDetailView.vue'
 import TestimonialsView from '../views/TestimonialsView.vue'
-import MissionView from '../views/MissionView.vue'
 import ContactView from '../views/ContactView.vue'
 import LegalView from '../views/LegalView.vue'
 
@@ -35,11 +34,6 @@ const router = createRouter({
       path: '/testimonials',
       name: 'testimonials',
       component: TestimonialsView,
-    },
-    {
-      path: '/mission',
-      name: 'mission',
-      component: MissionView,
     },
     {
       path: '/contact',
