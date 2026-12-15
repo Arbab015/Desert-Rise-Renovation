@@ -32,6 +32,7 @@ const segEls = ref([])
 const videoEls = ref([])
 const audio = ref(null)
 const hasAudio = ref(false)
+const audioUnlocked = ref(false)
 let timer
 let start = 0
 let left = SLIDE_MS
@@ -56,16 +57,19 @@ const syncSound = () => {
   if (!a) return
   const shouldPlay = !muted.value && inView.value && !paused.value && !document.hidden
   if (shouldPlay) {
+    if (audioUnlocked.value) a.muted = false
     const p = a.play()
     if (p && typeof p.catch === 'function') p.catch(() => bindUnlock())
   } else {
     a.pause()
   }
 }
-const unlock = () => {
+const unlock = (e) => {
   if (muted.value || !inView.value) return
+  if (e?.target?.closest?.('.ctl.sound')) return
+  audioUnlocked.value = true
   syncSound()
-  if (audio.value && !audio.value.paused) unbindUnlock()
+  if (audio.value && !audio.value.paused && !audio.value.muted) unbindUnlock()
 }
 const bindUnlock = () => {
   if (unlockBound || !HERO_AUDIO_ON_FIRST_TOUCH) return
@@ -120,7 +124,9 @@ function toggle() {
 }
 function toggleSound() {
   muted.value = !muted.value
+  if (!muted.value) audioUnlocked.value = true
   syncSound()
+  if (!muted.value && audio.value && !audio.value.paused && !audio.value.muted) unbindUnlock()
 }
 function onCanplay(n) {
   if (n === i.value) syncVideos()
@@ -204,7 +210,8 @@ onBeforeUnmount(() => {
               :preload="n === i || n === (i + 1) % slides.length ? 'auto' : 'none'" muted playsinline loop
               :aria-label="$t('hero.goTo', { n: n + 1 })" @canplay="onCanplay(n)" @ended="onEnded(n)"
               @error="onError(n)" />
-            <audio v-if="HERO_AUDIO && hasAudio" ref="audio" :src="HERO_AUDIO" loop preload="none" />
+            <audio v-if="HERO_AUDIO && hasAudio" ref="audio" :src="HERO_AUDIO" loop muted
+              preload="auto" />
             <span class="badge">{{ $t('hero.badge') }}</span>
             <div class="bar">
               <div class="segs">

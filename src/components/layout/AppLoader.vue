@@ -26,7 +26,6 @@ onMounted(async () => {
   >
     <img :src="logoLight" alt="DRR" class="logo" />
     <i class="bar" />
-    <p>{{ $t('loader.welcome') }}</p>
   </div>
 </template>
 
@@ -38,7 +37,8 @@ onMounted(async () => {
   display: grid;
   place-content: center;
   justify-items: center;
-  gap: 22px;
+  padding: 24px;
+  gap: clamp(14px, 3vw, 24px);
   background: var(--blk3);
   color: var(--gold2);
   transition: transform 0.9s cubic-bezier(0.7, 0, 0.2, 1);
@@ -47,13 +47,17 @@ onMounted(async () => {
   transform: translateY(-100%);
 }
 .logo {
-  width: 320px;
-  max-width: 82vw;
+  display: block;
+  width: min(320px, 72vw);
+  max-width: 100%;
+  height: auto;
+  max-height: 30vh;
+  object-fit: contain;
   animation: breathe 1.6s ease-in-out infinite;
 }
 .bar {
   display: block;
-  width: 200px;
+  width: min(200px, 56vw);
   height: 3px;
   overflow: hidden;
   border-radius: 3px;
@@ -66,16 +70,16 @@ onMounted(async () => {
   background: linear-gradient(90deg, var(--goldd), var(--gold2));
   animation: fill 1.5s ease-out forwards;
 }
-p {
-  width: 320px;
-  max-width: 82vw;
-  margin: 0;
-  font-size: clamp(11px, 2.6vw, 13px);
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  text-align: center;
-  line-height: 1.7;
-  text-wrap: balance;
+@media (max-width: 420px) {
+  .loader {
+    padding: 18px;
+  }
+  .logo {
+    width: min(230px, 70vw);
+  }
+  .bar {
+    width: min(170px, 52vw);
+  }
 }
 @keyframes breathe {
   50% {

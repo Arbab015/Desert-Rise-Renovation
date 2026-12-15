@@ -1,5 +1,5 @@
 <script setup>
-import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { RouterLink } from 'vue-router'
 import AppIcon from '@/components/ui/AppIcon.vue'
 import StatCounter from '@/components/ui/StatCounter.vue'
@@ -24,9 +24,22 @@ const pad = (n) => String(n).padStart(2, '0')
 
 const previewOpen = ref(false)
 const previewVideo = ref(null)
+const preloadVideo = ref(null)
+const videoReady = ref(false)
+const videoLoading = ref(false)
 
 function openPreview() {
+  videoLoading.value = !videoReady.value
   previewOpen.value = true
+  nextTick(() => {
+    if (previewVideo.value && videoReady.value) previewVideo.value.play().catch(() => { })
+  })
+}
+
+function markVideoReady() {
+  videoReady.value = true
+  videoLoading.value = false
+  if (previewOpen.value && previewVideo.value) previewVideo.value.play().catch(() => { })
 }
 
 function closePreview() {
@@ -39,13 +52,17 @@ function onKeydown(e) {
 
 watch(previewOpen, (open) => {
   document.body.style.overflow = open ? 'hidden' : ''
+  if (!open) videoLoading.value = false
   if (!open && previewVideo.value) {
     previewVideo.value.pause()
     previewVideo.value.currentTime = 0
   }
 })
 
-onMounted(() => document.addEventListener('keydown', onKeydown))
+onMounted(() => {
+  document.addEventListener('keydown', onKeydown)
+  if (preloadVideo.value) preloadVideo.value.load()
+})
 onBeforeUnmount(() => {
   document.removeEventListener('keydown', onKeydown)
   document.body.style.overflow = ''
@@ -54,6 +71,16 @@ onBeforeUnmount(() => {
 
 <template>
   <section id="about" class="section expect">
+    <video
+      ref="preloadVideo"
+      class="video-preload"
+      :src="aboutVideo"
+      muted
+      playsinline
+      preload="auto"
+      @canplaythrough="markVideoReady"
+      @error="videoLoading = false"
+    />
     <div class="container-x">
       <div class="expect-top">
         <div v-reveal class="expect-intro">
@@ -155,14 +182,22 @@ onBeforeUnmount(() => {
           >
             <AppIcon name="close" :size="24" />
           </button>
-          <video
-            ref="previewVideo"
-            class="video-lightbox-media"
-            :src="aboutVideo"
-            controls
-            autoplay
-            playsinline
-          />
+          <div class="video-lightbox-stage">
+            <video
+              ref="previewVideo"
+              class="video-lightbox-media"
+              :src="aboutVideo"
+              controls
+              playsinline
+              @canplay="markVideoReady"
+              @playing="videoLoading = false"
+              @waiting="videoLoading = true"
+            />
+            <div v-if="videoLoading" class="video-loader" role="status">
+              <span class="video-spinner" aria-hidden="true" />
+              <span>{{ $t('expect.loadingVideo') }}</span>
+            </div>
+          </div>
         </div>
       </Transition>
     </Teleport>
@@ -473,14 +508,53 @@ onBeforeUnmount(() => {
   background: rgb(6 8 14 / 0.94);
   backdrop-filter: blur(6px);
 }
+.video-preload {
+  position: fixed;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+.video-lightbox-stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: min(1100px, 100%);
+}
 .video-lightbox-media {
   display: block;
-  width: min(1100px, 100%);
+  width: 100%;
   max-height: calc(100vh - 120px);
   border-radius: 16px;
   background: #000;
   box-shadow: 0 40px 90px -30px rgb(0 0 0 / 0.9);
   outline: 1px solid rgb(255 255 255 / 0.12);
+}
+.video-loader {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 16px;
+  border: 1px solid rgb(255 255 255 / 0.16);
+  border-radius: 999px;
+  background: rgb(6 8 14 / 0.82);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+}
+.video-spinner {
+  width: 18px;
+  height: 18px;
+  border: 2px solid rgb(255 255 255 / 0.25);
+  border-top-color: var(--gold2);
+  border-radius: 50%;
+  animation: video-spin 0.8s linear infinite;
+}
+@keyframes video-spin {
+  to {
+    transform: rotate(360deg);
+  }
 }
 .video-lightbox-close {
   position: absolute;
@@ -556,7 +630,8 @@ onBeforeUnmount(() => {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .video-play::after {
+  .video-play::after,
+  .video-spinner {
     animation: none;
   }
   .video-fade-enter-active,
