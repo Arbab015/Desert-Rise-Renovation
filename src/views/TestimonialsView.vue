@@ -4,12 +4,12 @@ import AppIcon from '@/components/ui/AppIcon.vue'
 import PageHero from '@/components/layout/PageHero.vue'
 import CtaBand from '@/components/layout/CtaBand.vue'
 import ReviewModal from '@/components/ui/ReviewModal.vue'
-import logoBirchfort from '@/assets/images/Clients logo/Birchfort.png'
-import logoMtm from '@/assets/images/Clients logo/MTM Properties.jpeg'
-import logoNextNest from '@/assets/images/Clients logo/Next nest.jpeg'
-import teamWork from '@/assets/images/Desert Rise Renovation Team at Work.png'
+import logoBirchfort from '@/assets/images/clients-logo/birchfort.webp'
+import logoMtm from '@/assets/images/clients-logo/mtm-properties.webp'
+import logoNextNest from '@/assets/images/clients-logo/next-nest.webp'
+import teamWork from '@/assets/images/desert-rise-renovation-team-at-work.webp'
 
-const star =
+const starIconPath =
   'M12 2.6l2.95 5.98 6.6.96-4.78 4.66 1.13 6.57L12 17.67l-5.9 3.1 1.13-6.57L2.45 9.54l6.6-.96z'
 
 const reviews = [
@@ -45,48 +45,51 @@ const stats = [
   { key: 'repeat', value: '90%' },
 ]
 
-const current = ref(0)
-const perView = ref(3)
-const touchStartX = ref(0)
-const showReview = ref(false)
+const activeReviewIndex = ref(0)
+const reviewsPerView = ref(3)
+const touchStartClientX = ref(0)
+const isReviewModalOpen = ref(false)
 
-function updatePerView() {
-  const w = window.innerWidth
-  perView.value = w <= 760 ? 1 : w <= 1100 ? 2 : 3
-  if (current.value > maxIndex.value) current.value = maxIndex.value
+function updateReviewsPerView() {
+  const viewportWidth = window.innerWidth
+  reviewsPerView.value = viewportWidth <= 760 ? 1 : viewportWidth <= 1100 ? 2 : 3
+  if (activeReviewIndex.value > maxReviewIndex.value)
+    activeReviewIndex.value = maxReviewIndex.value
 }
-const maxIndex = computed(() => Math.max(0, reviews.length - perView.value))
-const canSlide = computed(() => reviews.length > perView.value)
+const maxReviewIndex = computed(() => Math.max(0, reviews.length - reviewsPerView.value))
+const canSlideReviews = computed(() => reviews.length > reviewsPerView.value)
 const isRtl = () => document.documentElement.dir === 'rtl'
-const trackStyle = computed(() => {
-  const offset = current.value * (100 / perView.value)
+const reviewsTrackStyle = computed(() => {
+  const offset = activeReviewIndex.value * (100 / reviewsPerView.value)
   return { transform: `translateX(${isRtl() ? offset : -offset}%)` }
 })
 function next() {
-  if (!canSlide.value) return
-  current.value = current.value >= maxIndex.value ? 0 : current.value + 1
+  if (!canSlideReviews.value) return
+  activeReviewIndex.value =
+    activeReviewIndex.value >= maxReviewIndex.value ? 0 : activeReviewIndex.value + 1
 }
 function prev() {
-  if (!canSlide.value) return
-  current.value = current.value <= 0 ? maxIndex.value : current.value - 1
+  if (!canSlideReviews.value) return
+  activeReviewIndex.value =
+    activeReviewIndex.value <= 0 ? maxReviewIndex.value : activeReviewIndex.value - 1
 }
-function goTo(i) {
-  current.value = Math.min(Math.max(i, 0), maxIndex.value)
+function goTo(index) {
+  activeReviewIndex.value = Math.min(Math.max(index, 0), maxReviewIndex.value)
 }
-function onTouchStart(e) {
-  touchStartX.value = e.changedTouches[0].clientX
+function onTouchStart(event) {
+  touchStartClientX.value = event.changedTouches[0].clientX
 }
-function onTouchEnd(e) {
-  const dx = e.changedTouches[0].clientX - touchStartX.value
-  if (Math.abs(dx) < 40) return
-  if (dx < 0) next()
+function onTouchEnd(event) {
+  const deltaX = event.changedTouches[0].clientX - touchStartClientX.value
+  if (Math.abs(deltaX) < 40) return
+  if (deltaX < 0) next()
   else prev()
 }
 onMounted(() => {
-  updatePerView()
-  window.addEventListener('resize', updatePerView, { passive: true })
+  updateReviewsPerView()
+  window.addEventListener('resize', updateReviewsPerView, { passive: true })
 })
-onBeforeUnmount(() => window.removeEventListener('resize', updatePerView))
+onBeforeUnmount(() => window.removeEventListener('resize', updateReviewsPerView))
 </script>
 
 <template>
@@ -114,7 +117,7 @@ onBeforeUnmount(() => window.removeEventListener('resize', updatePerView))
             <strong>5.0</strong>
             <div class="rating-meta">
               <span class="stars" aria-hidden="true">
-                <svg v-for="n in 5" :key="n" viewBox="0 0 24 24"><path :d="star" /></svg>
+                <svg v-for="n in 5" :key="n" viewBox="0 0 24 24"><path :d="starIconPath" /></svg>
               </span>
               <span class="rating-label">{{ $t('pages.testimonialsPage.ratingLabel') }}</span>
             </div>
@@ -141,10 +144,10 @@ onBeforeUnmount(() => window.removeEventListener('resize', updatePerView))
             <p class="lead">{{ $t('pages.testimonialsPage.wallLead') }}</p>
           </div>
           <div class="wall-actions">
-            <button class="review-btn" type="button" @click="showReview = true">
+            <button class="review-btn" type="button" @click="isReviewModalOpen = true">
               <span>{{ $t('reviews.leaveReview') }}</span>
             </button>
-            <div v-if="canSlide" class="nav-btns">
+            <div v-if="canSlideReviews" class="nav-btns">
               <button class="nav-btn" type="button" :aria-label="$t('reviews.prev')" @click="prev">
                 <AppIcon name="prev" :size="20" />
               </button>
@@ -156,7 +159,7 @@ onBeforeUnmount(() => window.removeEventListener('resize', updatePerView))
         </div>
 
         <div class="reviews-viewport" @touchstart.passive="onTouchStart" @touchend.passive="onTouchEnd">
-          <div class="reviews-track" :style="trackStyle">
+          <div class="reviews-track" :style="reviewsTrackStyle">
             <div v-for="(r, i) in reviews" :key="r.key" class="review-slide">
               <article v-reveal="i * 90" class="quote-card">
                 <div class="card-top">
@@ -185,7 +188,7 @@ onBeforeUnmount(() => window.removeEventListener('resize', updatePerView))
                 <div class="rating-row">
                   <span class="stars" :aria-label="`${r.stars} out of 5 stars`">
                     <svg v-for="n in 5" :key="n" viewBox="0 0 24 24" :class="{ off: n > r.stars }" aria-hidden="true">
-                      <path :d="star" />
+                      <path :d="starIconPath" />
                     </svg>
                   </span>
                   <span class="rating-text">5.0</span>
@@ -202,15 +205,15 @@ onBeforeUnmount(() => window.removeEventListener('resize', updatePerView))
           </div>
         </div>
 
-        <div v-if="canSlide" class="reviews-dots" aria-label="Review navigation">
+        <div v-if="canSlideReviews" class="reviews-dots" aria-label="Review navigation">
           <button
-            v-for="n in maxIndex + 1"
+            v-for="n in maxReviewIndex + 1"
             :key="n"
             class="dot-btn"
-            :class="{ active: current === n - 1 }"
+            :class="{ active: activeReviewIndex === n - 1 }"
             type="button"
             :aria-label="`Go to review set ${n}`"
-            :aria-current="current === n - 1 ? 'true' : undefined"
+            :aria-current="activeReviewIndex === n - 1 ? 'true' : undefined"
             @click="goTo(n - 1)"
           />
         </div>
@@ -269,26 +272,11 @@ onBeforeUnmount(() => window.removeEventListener('resize', updatePerView))
       :secondary-label="$t('nav.services')"
       secondary-to="/#services"
     />
-    <ReviewModal :open="showReview" @close="showReview = false" />
+    <ReviewModal :open="isReviewModalOpen" @close="isReviewModalOpen = false" />
   </div>
 </template>
 
 <style scoped>
-.eyebrow-dark {
-  color: var(--goldd);
-}
-.eyebrow-dark::before,
-.eyebrow-dark::after {
-  background: var(--goldd);
-}
-:global([data-theme='dark'] .eyebrow-dark) {
-  color: var(--gold2);
-}
-:global([data-theme='dark'] .eyebrow-dark::before),
-:global([data-theme='dark'] .eyebrow-dark::after) {
-  background: var(--gold);
-}
-
 .ts-page .section {
   padding-block: clamp(32px, 4vw, 60px);
 }

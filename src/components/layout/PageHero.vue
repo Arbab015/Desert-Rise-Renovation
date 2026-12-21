@@ -7,7 +7,6 @@ defineProps({
   title: { type: String, required: true },
   lead: { type: String, default: '' },
   image: { type: String, default: '' },
-  imageAlt: { type: String, default: '' },
   breadcrumb: { type: Array, default: () => [] },
   variant: { type: String, default: 'default' },
 })
@@ -19,7 +18,7 @@ defineProps({
     :class="[{ 'has-image': image }, variant !== 'default' ? `is-${variant}` : '']"
   >
     <div v-if="image" class="hero-bg" aria-hidden="true">
-      <img :src="image" :alt="imageAlt" />
+      <img :src="image" alt="" decoding="async" fetchpriority="high" loading="eager" />
     </div>
     <div class="hero-glow hero-glow-a" aria-hidden="true" />
     <div class="hero-glow hero-glow-b" aria-hidden="true" />

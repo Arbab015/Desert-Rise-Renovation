@@ -1,5 +1,5 @@
 <script setup>
-import { reactive } from 'vue'
+import { reactive, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import AppIcon from '@/components/ui/AppIcon.vue'
 import PageHero from '@/components/layout/PageHero.vue'
@@ -8,6 +8,8 @@ import {
   EMAIL,
   FACEBOOK_URL,
   INSTAGRAM_URL,
+  OFFICE_MAP_EMBED,
+  OFFICE_MAP_LINK,
   PHONE_MOBILE,
   PHONE_MOBILE_LABEL,
   PHONE_OFFICE,
@@ -15,15 +17,15 @@ import {
   TIKTOK_URL,
   whatsappLink,
 } from '@/constants/site'
-import teamWork from '@/assets/images/Desert Rise Renovation Team at Work.png'
+import { sendMail } from '@/utils/sendMail'
+import teamWork from '@/assets/images/desert-rise-renovation-team-at-work.webp'
 
 const { t } = useI18n()
 
-const mapQuery = encodeURIComponent('M&S Business Center Al Garhoud Dubai UAE')
-const mapEmbed = `https://www.google.com/maps?q=${mapQuery}&output=embed`
-const mapLink = 'https://maps.app.goo.gl/Ejzvzn3pbaLtcNKS9?g_st=ic'
+const mapEmbed = OFFICE_MAP_EMBED
+const mapLink = OFFICE_MAP_LINK
 
-const channels = [
+const contactChannels = [
   {
     key: 'whatsapp',
     icon: 'whatsapp',
@@ -69,27 +71,86 @@ const channels = [
   },
 ]
 
-const socials = [
+const socialLinks = [
   { key: 'facebook', icon: 'facebook', href: FACEBOOK_URL, tone: 'facebook' },
   { key: 'instagram', icon: 'instagram', href: INSTAGRAM_URL, tone: 'instagram' },
   { key: 'tiktok', icon: 'tiktok', href: TIKTOK_URL, tone: 'tiktok' },
 ]
 
-const faqs = ['q1', 'q2', 'q3', 'q4']
+const faqKeys = ['q1', 'q2', 'q3', 'q4']
 
-const form = reactive({ name: '', phone: '', email: '', service: '', area: '', message: '' })
+const contactForm = reactive({
+  name: '',
+  phone: '',
+  email: '',
+  service: '',
+  area: '',
+  message: '',
+  website: '',
+})
+const formErrors = reactive({ name: '', phone: '', email: '', message: '' })
+const isSent = ref(false)
+const isSending = ref(false)
+const formSubmitError = ref('')
 
-function submit() {
-  const service = form.service ? t(`services.items.${form.service}.name`) : t('contact.other')
-  const text = t('pages.contactPage.waMessage', {
-    name: form.name || '—',
-    phone: form.phone || '—',
-    email: form.email || '—',
-    service,
-    area: form.area || '—',
-    message: form.message || '—',
+watch(contactForm, () => {
+  Object.keys(formErrors).forEach((key) => {
+    formErrors[key] = ''
   })
-  window.open(whatsappLink(text), '_blank', 'noopener')
+  isSent.value = false
+  formSubmitError.value = ''
+})
+
+function validateContactForm() {
+  formErrors.name = contactForm.name.length >= 2 ? '' : t('contact.errors.name')
+  formErrors.phone =
+    contactForm.phone.replace(/\D/g, '').length >= 7 ? '' : t('contact.errors.phone')
+  formErrors.email =
+    contactForm.email === '' || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contactForm.email)
+      ? ''
+      : t('contact.errors.email')
+  formErrors.message = contactForm.message.length >= 10 ? '' : t('contact.errors.message')
+  return !Object.values(formErrors).some(Boolean)
+}
+
+async function submitContactForm() {
+  if (contactForm.website || !validateContactForm() || isSending.value) return
+  const serviceName = contactForm.service
+    ? t(`services.items.${contactForm.service}.name`)
+    : t('contact.other')
+  const subject = t('pages.contactPage.emailSubject', {
+    name: contactForm.name,
+    service: serviceName,
+  })
+  const body = t('pages.contactPage.emailBody', {
+    name: contactForm.name,
+    phone: contactForm.phone,
+    email: contactForm.email || '—',
+    service: serviceName,
+    area: contactForm.area || '—',
+    message: contactForm.message,
+  })
+  isSending.value = true
+  formSubmitError.value = ''
+  isSent.value = false
+  try {
+    await sendMail({
+      type: 'project',
+      name: contactForm.name,
+      phone: contactForm.phone,
+      email: contactForm.email,
+      service: serviceName,
+      area: contactForm.area,
+      subject,
+      body,
+      website: contactForm.website,
+    })
+    isSent.value = true
+  } catch {
+    formSubmitError.value = t('common.sendError')
+  } finally {
+    isSending.value = false
+  }
 }
 </script>
 
@@ -105,19 +166,19 @@ function submit() {
       :breadcrumb="[{ label: $t('nav.contact') }]"
     />
 
-    <section class="section contact-channels">
+    <section class="section contact-contactChannels">
       <div class="container-x">
-        <div v-reveal class="channels-head">
+        <div v-reveal class="contactChannels-head">
           <span class="eyebrow eyebrow-dark mb-4">{{
-            $t('pages.contactPage.channelsEyebrow')
+            $t('pages.contactPage.contactChannelsEyebrow')
           }}</span>
-          <h2 class="h2">{{ $t('pages.contactPage.channelsTitle') }}</h2>
+          <h2 class="h2">{{ $t('pages.contactPage.contactChannelsTitle') }}</h2>
         </div>
 
-        <div class="channels-grid">
+        <div class="contactChannels-grid">
           <component
             :is="c.href ? 'a' : 'div'"
-            v-for="(c, i) in channels"
+            v-for="(c, i) in contactChannels"
             :key="c.key"
             v-reveal="i * 60"
             :href="c.href || undefined"
@@ -129,13 +190,13 @@ function submit() {
             <span class="channel-icon"><AppIcon :name="c.icon" :size="22" /></span>
             <span class="channel-body">
               <span class="channel-label">{{
-                $t(`pages.contactPage.channels.${c.key}.title`)
+                $t(`pages.contactPage.contactChannels.${c.key}.title`)
               }}</span>
               <span class="channel-value">{{ c.i18n ? $t(c.i18n) : c.value }}</span>
-              <span class="channel-desc">{{ $t(`pages.contactPage.channels.${c.key}.desc`) }}</span>
+              <span class="channel-desc">{{ $t(`pages.contactPage.contactChannels.${c.key}.desc`) }}</span>
             </span>
             <span v-if="c.href" class="channel-action">
-              {{ $t(`pages.contactPage.channels.${c.key}.action`) }}
+              {{ $t(`pages.contactPage.contactChannels.${c.key}.action`) }}
               <AppIcon name="arrowUpRight" :size="15" />
             </span>
           </component>
@@ -146,7 +207,7 @@ function submit() {
             <span class="social-label">{{ $t('pages.contactPage.socialTitle') }}</span>
             <div class="social-links">
               <a
-                v-for="s in socials"
+                v-for="s in socialLinks"
                 :key="s.key"
                 :href="s.href"
                 target="_blank"
@@ -165,7 +226,7 @@ function submit() {
 
     <section class="section contact-main">
       <div class="container-x contact-main-grid">
-        <form v-reveal class="contact-form" @submit.prevent="submit">
+        <form v-reveal class="contact-form" novalidate @submit.prevent="submitContactForm">
           <div class="form-head">
             <span class="eyebrow eyebrow-dark mb-3">{{ $t('pages.contactPage.formEyebrow') }}</span>
             <h2 class="h2">{{ $t('pages.contactPage.formTitle') }}</h2>
@@ -174,41 +235,47 @@ function submit() {
 
           <div class="form-grid">
             <label class="field">
-              <span>{{ $t('contact.name') }}</span>
+              <span>{{ $t('contact.name') }} <span class="req">*</span></span>
               <input
-                v-model.trim="form.name"
+                v-model.trim="contactForm.name"
                 class="input"
+                :class="{ 'is-invalid': formErrors.name }"
                 required
                 autocomplete="name"
                 :placeholder="$t('contact.name')"
               />
+              <span v-if="formErrors.name" class="field-error" role="alert">{{ formErrors.name }}</span>
             </label>
             <label class="field">
-              <span>{{ $t('contact.phone') }}</span>
+              <span>{{ $t('contact.phone') }} <span class="req">*</span></span>
               <input
-                v-model.trim="form.phone"
+                v-model.trim="contactForm.phone"
                 class="input"
+                :class="{ 'is-invalid': formErrors.phone }"
                 required
                 type="tel"
                 inputmode="tel"
                 autocomplete="tel"
                 :placeholder="$t('contact.phone')"
               />
+              <span v-if="formErrors.phone" class="field-error" role="alert">{{ formErrors.phone }}</span>
             </label>
             <label class="field">
               <span>{{ $t('pages.contactPage.email') }}</span>
               <input
-                v-model.trim="form.email"
+                v-model.trim="contactForm.email"
                 class="input"
+                :class="{ 'is-invalid': formErrors.email }"
                 type="email"
                 autocomplete="email"
                 :placeholder="EMAIL"
               />
+              <span v-if="formErrors.email" class="field-error" role="alert">{{ formErrors.email }}</span>
             </label>
             <label class="field">
               <span>{{ $t('pages.contactPage.area') }}</span>
               <input
-                v-model.trim="form.area"
+                v-model.trim="contactForm.area"
                 class="input"
                 :placeholder="$t('pages.contactPage.areaPlaceholder')"
               />
@@ -217,7 +284,7 @@ function submit() {
 
           <label class="field">
             <span>{{ $t('contact.service') }}</span>
-            <select v-model="form.service" class="input">
+            <select v-model="contactForm.service" class="input">
               <option value="">{{ $t('contact.service') }}</option>
               <option v-for="s in services" :key="s.id" :value="s.id">
                 {{ $t(`services.items.${s.id}.name`) }}
@@ -227,18 +294,38 @@ function submit() {
           </label>
 
           <label class="field">
-            <span>{{ $t('contact.message') }}</span>
+            <span>{{ $t('contact.message') }} <span class="req">*</span></span>
             <textarea
-              v-model.trim="form.message"
+              v-model.trim="contactForm.message"
               class="input input-area"
+              :class="{ 'is-invalid': formErrors.message }"
               rows="5"
               :placeholder="$t('pages.contactPage.messagePlaceholder')"
             />
+            <span v-if="formErrors.message" class="field-error" role="alert">{{ formErrors.message }}</span>
           </label>
 
-          <button class="btn btn-gold send-btn" type="submit">
-            <AppIcon name="whatsapp" :size="18" />
-            <span>{{ $t('contact.send') }}</span>
+          <div class="honeypot" aria-hidden="true">
+            <label for="contact-website">Website</label>
+            <input
+              id="contact-website"
+              v-model.trim="contactForm.website"
+              type="text"
+              name="website"
+              tabindex="-1"
+              autocomplete="off"
+            />
+          </div>
+
+          <p v-if="formSubmitError" class="form-error" role="alert">{{ formSubmitError }}</p>
+          <p v-if="isSent" class="form-confirm" role="status">
+            <AppIcon name="check" :size="18" />
+            <span>{{ $t('contact.confirmation') }}</span>
+          </p>
+
+          <button class="btn btn-gold send-btn" type="submit" :disabled="isSending">
+            <AppIcon name="mail" :size="18" />
+            <span>{{ isSending ? $t('common.sending') : $t('contact.send') }}</span>
           </button>
         </form>
 
@@ -305,7 +392,7 @@ function submit() {
         </div>
 
         <div class="faq-list">
-          <details v-for="(key, i) in faqs" :key="key" v-reveal="i * 60" class="faq-item">
+          <details v-for="(key, i) in faqKeys" :key="key" v-reveal="i * 60" class="faq-item">
             <summary>
               <span>{{ $t(`pages.contactPage.faq.${key}.q`) }}</span>
               <AppIcon name="plus" :size="18" />
@@ -319,26 +406,11 @@ function submit() {
 </template>
 
 <style scoped>
-.eyebrow-dark {
-  color: var(--goldd);
-}
-.eyebrow-dark::before,
-.eyebrow-dark::after {
-  background: var(--goldd);
-}
-:global([data-theme='dark'] .eyebrow-dark) {
-  color: var(--gold2);
-}
-:global([data-theme='dark'] .eyebrow-dark::before),
-:global([data-theme='dark'] .eyebrow-dark::after) {
-  background: var(--gold);
-}
-
-.channels-head {
+.contactChannels-head {
   max-width: 640px;
   margin-bottom: 34px;
 }
-.channels-grid {
+.contactChannels-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 18px;
@@ -597,6 +669,48 @@ function submit() {
   min-height: 128px;
   resize: vertical;
 }
+.input.is-invalid {
+  border-color: #d64545;
+}
+.field-error {
+  display: block;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: #c53030;
+}
+.honeypot {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.req { color: #d64545; margin-inline-start: 2px; }
+.form-confirm {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  margin: 0;
+  padding: 13px 15px;
+  border: 1px solid color-mix(in srgb, #25a35a 40%, var(--line));
+  border-radius: 12px;
+  background: color-mix(in srgb, #25a35a 9%, var(--sf));
+  color: var(--ink);
+  font-size: 13.5px;
+  line-height: 1.6;
+}
+.form-confirm svg {
+  flex: none;
+  margin-top: 2px;
+  color: #1f8f4d;
+}
+.form-error {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #c53030;
+}
 select.input {
   cursor: pointer;
   appearance: none;
@@ -611,6 +725,10 @@ select.input {
 .send-btn {
   width: fit-content;
   margin-top: 4px;
+}
+.send-btn:disabled {
+  opacity: 0.65;
+  cursor: wait;
 }
 
 .contact-side {
@@ -822,12 +940,12 @@ select.input {
   }
 }
 @media (max-width: 960px) {
-  .channels-grid {
+  .contactChannels-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 @media (max-width: 620px) {
-  .channels-grid,
+  .contactChannels-grid,
   .form-grid {
     grid-template-columns: 1fr;
   }

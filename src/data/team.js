@@ -1,8 +1,8 @@
-import photo1 from '@/assets/images/Team/1.png'
-import photo2 from '@/assets/images/Team/2.png'
-import photo3 from '@/assets/images/Team/3.png'
-import photo4 from '@/assets/images/Team/4.png'
-import photo5 from '@/assets/images/Team/5.png'
+import photo1 from '@/assets/images/team/team-member-01.webp'
+import photo2 from '@/assets/images/team/team-member-02.webp'
+import photo3 from '@/assets/images/team/team-member-03.webp'
+import photo4 from '@/assets/images/team/team-member-04.webp'
+import photo5 from '@/assets/images/team/team-member-05.webp'
 
 export const team = [
   { id: 1, name: 'Khalid Mehmood Janjua', role: 'General Manager', roleKey: 'gm', photo: photo1 },

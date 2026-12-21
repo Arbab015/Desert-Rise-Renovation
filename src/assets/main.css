@@ -149,6 +149,20 @@ html[lang='ar'] {
     @apply inline-flex items-center gap-3 text-xs font-semibold tracking-[0.28em] uppercase;
     color: var(--gold2);
   }
+  .eyebrow-dark {
+    color: var(--goldd);
+  }
+  .eyebrow-dark::before,
+  .eyebrow-dark::after {
+    background: var(--goldd);
+  }
+  [data-theme='dark'] .eyebrow-dark {
+    color: var(--gold2);
+  }
+  [data-theme='dark'] .eyebrow-dark::before,
+  [data-theme='dark'] .eyebrow-dark::after {
+    background: var(--gold);
+  }
   .eyebrow::before,
   .eyebrow::after {
     content: '';

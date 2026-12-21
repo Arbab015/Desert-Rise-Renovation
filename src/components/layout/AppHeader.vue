@@ -7,26 +7,30 @@ import DropdownMenu from '@/components/ui/DropdownMenu.vue'
 import { useTheme } from '@/composables/useTheme'
 import { setLocale } from '@/i18n'
 import { services } from '@/data/services'
-import logo from '@/assets/images/logo.png'
-import logoLight from '@/assets/images/logo-light.png'
+import logo from '@/assets/images/logo.webp'
+import logoLight from '@/assets/images/logo-light.webp'
 
 const { locale } = useI18n()
 const route = useRoute()
 const { theme, toggleTheme } = useTheme()
 const menuOpen = ref(false)
 const scrolled = ref(false)
-// Changing this key re-creates the dropdowns, so they always start closed
+
+// Changing this key re-creates the dropdowns, so they always start closed.
 const dropdownKey = ref(0)
 
-const languages = [
+const languageOptions = [
   { code: 'en', label: 'English' },
   { code: 'ar', label: 'العربية' },
 ]
-const before = [
-  ['home', '/'],
-  ['about', '/about'],
+
+const leadingNavigationLinks = [
+  { key: 'home', path: '/' },
+  { key: 'about', path: '/about' },
 ]
-const after = [['team', '/team']]
+
+const trailingNavigationLinks = [{ key: 'team', path: '/team' }]
+
 const servicesActive = computed(() => route.name === 'service-detail')
 const testimonialsActive = computed(() => route.path.startsWith('/testimonials'))
 const isActive = (path) => (path === '/' ? route.path === '/' : route.path === path)
@@ -41,8 +45,10 @@ function closeMenus() {
   dropdownKey.value++
 }
 
-const onKeydown = (e) => {
-  if (e.key === 'Escape') closeMenus()
+const onKeydown = (keyboardEvent) => {
+  if (keyboardEvent.key === 'Escape') {
+    closeMenus()
+  }
 }
 
 onMounted(() => {
@@ -50,12 +56,13 @@ onMounted(() => {
   window.addEventListener('scroll', onScroll, { passive: true })
   window.addEventListener('keydown', onKeydown)
 })
+
 onBeforeUnmount(() => {
   window.removeEventListener('scroll', onScroll)
   window.removeEventListener('keydown', onKeydown)
 })
 
-// Close everything whenever the page, hash or query changes
+// Close everything whenever the page, hash or query changes.
 watch(
   () => route.fullPath,
   () => closeMenus(),
@@ -65,82 +72,152 @@ const pickItem = (close) => {
   close()
   menuOpen.value = false
 }
-const pickLanguage = (code, close) => {
-  setLocale(code)
+
+const pickLanguage = (languageCode, close) => {
+  setLocale(languageCode)
   close()
   menuOpen.value = false
 }
 </script>
 
 <template>
-  <header class="sticky top-0 z-50 border-b border-line bg-surface/95 backdrop-blur-md transition-shadow duration-300"
-    :class="{ 'shadow-soft': scrolled }">
+  <header
+    class="sticky top-0 z-50 border-b border-line bg-surface/95 backdrop-blur-md transition-shadow duration-300"
+    :class="{ 'shadow-soft': scrolled }"
+  >
     <div
-      class="container-x flex h-[72px] items-center gap-4 max-lg:justify-between lg:grid lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
+      class="container-x flex h-[72px] items-center gap-4 max-lg:justify-between lg:grid lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]"
+    >
       <RouterLink to="/" class="flex items-center gap-2.5 justify-self-start" @click="closeMenus">
         <img :src="theme === 'dark' ? logoLight : logo" alt="DRR logo" class="brand-logo" />
       </RouterLink>
 
       <nav
         class="flex items-center gap-1.5 lg:justify-self-center max-lg:fixed max-lg:inset-x-0 max-lg:top-[72px] max-lg:max-h-[calc(100vh-72px)] max-lg:flex-col max-lg:items-stretch max-lg:overflow-auto max-lg:border-b max-lg:border-line max-lg:bg-surface max-lg:p-5"
-        :class="{ 'max-lg:hidden': !menuOpen }" aria-label="Primary">
-        <RouterLink v-for="[key, path] in before" :key="key" :to="path" class="nav-link"
-          :class="{ active: isActive(path) }" @click="closeMenus">{{ $t(`nav.${key}`) }}</RouterLink>
+        :class="{ 'max-lg:hidden': !menuOpen }"
+        aria-label="Primary"
+      >
+        <RouterLink
+          v-for="navigationLink in leadingNavigationLinks"
+          :key="navigationLink.key"
+          :to="navigationLink.path"
+          class="nav-link"
+          :class="{ active: isActive(navigationLink.path) }"
+          @click="closeMenus"
+        >
+          {{ $t(`nav.${navigationLink.key}`) }}
+        </RouterLink>
 
         <DropdownMenu :key="`services-${dropdownKey}`" max-height="320px">
           <template #trigger="{ open, toggle }">
-            <button class="nav-link flex w-full items-center justify-between gap-1.5"
-              :class="{ active: servicesActive }" :aria-expanded="open" aria-haspopup="true"
-              @click.stop="toggle">
+            <button
+              type="button"
+              class="nav-link flex w-full items-center justify-between gap-1.5"
+              :class="{ active: servicesActive }"
+              :aria-expanded="open"
+              aria-haspopup="true"
+              @click.stop="toggle"
+            >
               {{ $t('nav.services') }}
-              <AppIcon name="chevron" :size="14" class="transition-transform duration-300"
-                :class="{ 'rotate-180': open }" />
+              <AppIcon
+                name="chevron"
+                :size="14"
+                class="transition-transform duration-300"
+                :class="{ 'rotate-180': open }"
+              />
             </button>
           </template>
+
           <template #default="{ close }">
-            <RouterLink v-for="s in services" :key="s.id" :to="`/services/${s.id}`" class="dd-item"
-              :class="{ active: route.name === 'service-detail' && route.params.id === s.id }"
-              @click="pickItem(close)">
-              {{ $t(`services.items.${s.id}.name`) }}
+            <RouterLink
+              v-for="service in services"
+              :key="service.id"
+              :to="`/services/${service.id}`"
+              class="dd-item"
+              :class="{
+                active: route.name === 'service-detail' && route.params.id === service.id,
+              }"
+              @click="pickItem(close)"
+            >
+              {{ $t(`services.items.${service.id}.name`) }}
             </RouterLink>
           </template>
         </DropdownMenu>
 
-        <RouterLink v-for="[key, path] in after" :key="key" :to="path" class="nav-link"
-          :class="{ active: isActive(path) }" @click="closeMenus">{{ $t(`nav.${key}`) }}</RouterLink>
+        <RouterLink
+          v-for="navigationLink in trailingNavigationLinks"
+          :key="navigationLink.key"
+          :to="navigationLink.path"
+          class="nav-link"
+          :class="{ active: isActive(navigationLink.path) }"
+          @click="closeMenus"
+        >
+          {{ $t(`nav.${navigationLink.key}`) }}
+        </RouterLink>
 
-        <RouterLink to="/testimonials" class="nav-link"
-          :class="{ active: testimonialsActive }" @click="closeMenus">{{ $t('nav.testimonials') }}</RouterLink>
+        <RouterLink
+          to="/testimonials"
+          class="nav-link"
+          :class="{ active: testimonialsActive }"
+          @click="closeMenus"
+        >
+          {{ $t('nav.testimonials') }}
+        </RouterLink>
 
-        <RouterLink to="/contact" class="nav-link"
-          :class="{ active: isActive('/contact') }" @click="closeMenus">{{ $t('nav.contact') }}</RouterLink>
+        <RouterLink
+          to="/contact"
+          class="nav-link"
+          :class="{ active: isActive('/contact') }"
+          @click="closeMenus"
+        >
+          {{ $t('nav.contact') }}
+        </RouterLink>
       </nav>
 
       <div class="ms-auto flex items-center gap-2 lg:ms-0 lg:justify-self-end">
         <DropdownMenu :key="`lang-${dropdownKey}`" align="end">
           <template #trigger="{ toggle }">
-            <button class="icon-btn compact-btn gap-1 font-semibold" :aria-label="$t('nav.language')"
-              @click.stop="toggle">
-              <AppIcon name="globe" :size="14" /> {{ locale.toUpperCase() }}
+            <button
+              type="button"
+              class="icon-btn compact-btn gap-1 font-semibold"
+              :aria-label="$t('nav.language')"
+              @click.stop="toggle"
+            >
+              <AppIcon name="globe" :size="14" />
+              {{ locale.toUpperCase() }}
             </button>
           </template>
+
           <template #default="{ close }">
-            <button v-for="l in languages" :key="l.code" class="dd-item dd-lang"
-              :class="{ active: locale === l.code }" @click="pickLanguage(l.code, close)">
-              <span>{{ l.label }}</span>
-              <AppIcon v-if="locale === l.code" name="check" :size="14" />
+            <button
+              type="button"
+              v-for="language in languageOptions"
+              :key="language.code"
+              class="dd-item dd-lang"
+              :class="{ active: locale === language.code }"
+              @click="pickLanguage(language.code, close)"
+            >
+              <span>{{ language.label }}</span>
+              <AppIcon v-if="locale === language.code" name="check" :size="14" />
             </button>
           </template>
         </DropdownMenu>
 
-        <button class="icon-btn compact-btn" :aria-label="$t('nav.theme')" @click="toggleTheme">
+        <button type="button" class="icon-btn compact-btn" :aria-label="$t('nav.theme')" @click="toggleTheme">
           <AppIcon :name="theme === 'dark' ? 'sun' : 'moon'" :size="16" />
         </button>
-        <RouterLink to="/contact" class="btn btn-gold header-cta max-sm:hidden"
-          @click="closeMenus">{{
-            $t('nav.talk') }}</RouterLink>
-        <button class="icon-btn mobile-toggle lg:hidden" :aria-label="$t('nav.menu')" :aria-expanded="menuOpen"
-          @click.stop="menuOpen = !menuOpen">
+
+        <RouterLink to="/contact" class="btn btn-gold header-cta max-sm:hidden" @click="closeMenus">
+          {{ $t('nav.talk') }}
+        </RouterLink>
+
+        <button
+          type="button"
+          class="icon-btn mobile-toggle lg:hidden"
+          :aria-label="$t('nav.menu')"
+          :aria-expanded="menuOpen"
+          @click.stop="menuOpen = !menuOpen"
+        >
           <AppIcon :name="menuOpen ? 'close' : 'menu'" :size="20" />
         </button>
       </div>
@@ -168,7 +245,7 @@ header {
 .nav-link {
   position: relative;
   padding: 10px 12px;
-  font-family: Roboto, 'Cairo', system-ui, sans-serif;
+  font-family: 'Cairo', system-ui, sans-serif;
   font-size: 17px;
   font-weight: 500;
   color: var(--ink);
@@ -240,7 +317,7 @@ header {
   background: var(--nav-accent);
   background-image: none;
   box-shadow: none;
-  font-family: Roboto, 'Cairo', system-ui, sans-serif;
+  font-family: 'Cairo', system-ui, sans-serif;
   font-size: 12px;
   font-weight: 600;
 }
@@ -294,7 +371,7 @@ header {
   background: none;
   border: 0;
   color: var(--ink);
-  font-family: Roboto, 'Cairo', system-ui, sans-serif;
+  font-family: 'Cairo', system-ui, sans-serif;
   font-size: 15px;
   font-weight: 500;
   text-align: start;
@@ -309,12 +386,6 @@ header {
 .dd-item:focus-visible {
   background: transparent;
   color: var(--nav-accent);
-}
-
-.dd-all {
-  margin-bottom: 4px;
-  border-bottom: 1px solid var(--line);
-  font-weight: 700;
 }
 
 .dd-lang {

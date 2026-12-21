@@ -3,8 +3,8 @@ import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { RouterLink } from 'vue-router'
 import AppIcon from '@/components/ui/AppIcon.vue'
 import StatCounter from '@/components/ui/StatCounter.vue'
-import teamWork from '@/assets/images/Desert Rise Renovation Team at Work.png'
-import projectPhoto from '@/assets/images/living room.jpg'
+import teamWork from '@/assets/images/desert-rise-renovation-team-at-work.webp'
+import projectPhoto from '@/assets/images/living-room-renovation-dubai.webp'
 
 const aboutVideo = '/videos/about-video.mp4'
 const aboutVideoThumb = `${aboutVideo}#t=0.1`
@@ -205,21 +205,6 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
-.eyebrow-dark {
-  color: var(--goldd);
-}
-.eyebrow-dark::before,
-.eyebrow-dark::after {
-  background: var(--goldd);
-}
-:global([data-theme='dark'] .eyebrow-dark) {
-  color: var(--gold2);
-}
-:global([data-theme='dark'] .eyebrow-dark::before),
-:global([data-theme='dark'] .eyebrow-dark::after) {
-  background: var(--gold);
-}
-
 /* Top: intro + media */
 .expect-top {
   display: grid;

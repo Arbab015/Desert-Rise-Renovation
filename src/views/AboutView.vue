@@ -5,9 +5,9 @@ import StatCounter from '@/components/ui/StatCounter.vue'
 import PageHero from '@/components/layout/PageHero.vue'
 import CtaBand from '@/components/layout/CtaBand.vue'
 import { team } from '@/data/team'
-import dubaiTeam from '@/assets/images/Desert Rise Team at Dubai Skyline.png'
-import teamWork from '@/assets/images/Desert Rise Renovation Team at Work.png'
-import teamPortrait from '@/assets/images/Desert Rise Renovation Team Portrait.png'
+import dubaiTeam from '@/assets/images/desert-rise-team-dubai-skyline.webp'
+import teamWork from '@/assets/images/desert-rise-renovation-team-at-work.webp'
+import teamPortrait from '@/assets/images/desert-rise-renovation-team-portrait.webp'
 
 const stats = ['years', 'projects', 'specialists', 'support']
 const values = [
@@ -200,21 +200,6 @@ const pad = (n) => String(n).padStart(2, '0')
 </template>
 
 <style scoped>
-.eyebrow-dark {
-  color: var(--goldd);
-}
-.eyebrow-dark::before,
-.eyebrow-dark::after {
-  background: var(--goldd);
-}
-:global([data-theme='dark'] .eyebrow-dark) {
-  color: var(--gold2);
-}
-:global([data-theme='dark'] .eyebrow-dark::before),
-:global([data-theme='dark'] .eyebrow-dark::after) {
-  background: var(--gold);
-}
-
 .about-page .section {
   padding-block: clamp(40px, 4.5vw, 60px);
 }

@@ -1,16 +1,16 @@
 import { ref } from 'vue'
 
-export const STEP = 9
+export const SERVICES_PAGE_SIZE = 9
 // Module-level state so the header dropdown, cards and contact form stay in sync.
-const visibleCount = ref(STEP)
+const visibleCount = ref(SERVICES_PAGE_SIZE)
 const selectedService = ref('')
 
 export function useServicesState() {
   const loadMore = () => {
-    visibleCount.value += STEP
+    visibleCount.value += SERVICES_PAGE_SIZE
   }
   const showLess = () => {
-    visibleCount.value = STEP
+    visibleCount.value = SERVICES_PAGE_SIZE
   }
-  return { visibleCount, selectedService, loadMore, showLess, STEP }
+  return { visibleCount, selectedService, loadMore, showLess, SERVICES_PAGE_SIZE }
 }

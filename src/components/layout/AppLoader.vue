@@ -1,6 +1,6 @@
 <script setup>
 import { ref, onMounted } from 'vue'
-import logoLight from '@/assets/images/logo-light.png'
+import logoLight from '@/assets/images/logo-light.webp'
 
 const visible = ref(true)
 const leaving = ref(false)

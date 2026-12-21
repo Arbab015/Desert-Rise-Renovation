@@ -41,13 +41,14 @@ function collapse() {
         <p class="text-sm text-muted" aria-live="polite">
           {{ $t('services.showing', { a: visible.length, b: services.length }) }}
         </p>
-        <button v-if="remaining > 0" class="btn btn-gold px-8 py-3.5 text-base" @click="loadMore">
+        <button type="button" v-if="remaining > 0" class="btn btn-gold px-8 py-3.5 text-base" @click="loadMore">
           <AppIcon name="plus" :size="18" /> {{ $t('services.loadMore') }}
           <span class="rounded-full bg-night/15 px-2.5 py-0.5 text-xs">{{
             $t('services.more', { n: remaining })
           }}</span>
         </button>
         <button
+          type="button"
           v-else-if="canCollapse"
           class="btn btn-ghost px-8 py-3.5 text-base"
           @click="collapse"

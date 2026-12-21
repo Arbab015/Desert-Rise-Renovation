@@ -1,10 +1,10 @@
-﻿<script setup>
+<script setup>
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import AppIcon from '@/components/ui/AppIcon.vue'
 import ReviewModal from '@/components/ui/ReviewModal.vue'
-import logoBirchfort from '@/assets/images/Clients logo/Birchfort.png'
-import logoMtm from '@/assets/images/Clients logo/MTM Properties.jpeg'
-import logoNextNest from '@/assets/images/Clients logo/Next nest.jpeg'
+import logoBirchfort from '@/assets/images/clients-logo/birchfort.webp'
+import logoMtm from '@/assets/images/clients-logo/mtm-properties.webp'
+import logoNextNest from '@/assets/images/clients-logo/next-nest.webp'
 
 const star =
   'M12 2.6l2.95 5.98 6.6.96-4.78 4.66 1.13 6.57L12 17.67l-5.9 3.1 1.13-6.57L2.45 9.54l6.6-.96z'

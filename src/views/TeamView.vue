@@ -5,16 +5,16 @@ import PageHero from '@/components/layout/PageHero.vue'
 import CtaBand from '@/components/layout/CtaBand.vue'
 import TeamProfileCard from '@/components/team/TeamProfileCard.vue'
 import { team } from '@/data/team'
-import dubaiTeam from '@/assets/images/Desert Rise Team at Dubai Skyline.png'
-import teamWork from '@/assets/images/Desert Rise Renovation Team at Work.png'
-import teamPortrait from '@/assets/images/Desert Rise Renovation Team Portrait.png'
-import professional from '@/assets/images/Professional Construction Team Portrait.png'
-import work1 from '@/assets/images/team at work/aaa.jpeg'
-import work2 from '@/assets/images/team at work/aas.jpeg'
-import work3 from '@/assets/images/team at work/adv.jpeg'
-import work4 from '@/assets/images/team at work/as.jpeg'
-import work5 from '@/assets/images/team at work/sdv.jpeg'
-import work6 from '@/assets/images/team at work/WhatsApp Image 2026-11-23 at 5.43.06 PM.jpeg'
+import dubaiTeam from '@/assets/images/desert-rise-team-dubai-skyline.webp'
+import teamWork from '@/assets/images/desert-rise-renovation-team-at-work.webp'
+import teamPortrait from '@/assets/images/desert-rise-renovation-team-portrait.webp'
+import professional from '@/assets/images/professional-construction-team-portrait.webp'
+import work1 from '@/assets/images/team-work/team-work-01.webp'
+import work2 from '@/assets/images/team-work/team-work-02.webp'
+import work3 from '@/assets/images/team-work/team-work-03.webp'
+import work4 from '@/assets/images/team-work/team-work-04.webp'
+import work5 from '@/assets/images/team-work/team-work-05.webp'
+import work6 from '@/assets/images/team-work/team-work-06.webp'
 
 const stats = ['leads', 'support', 'projects']
 const values = [
@@ -23,45 +23,46 @@ const values = [
   { key: 'respect', icon: 'userCheck' },
   { key: 'reliable', icon: 'clock' },
 ]
-const featured = [
+const featuredPhotos = [
   { key: 'crew', image: teamWork },
   { key: 'together', image: professional },
   { key: 'work', image: teamPortrait },
 ]
-const workImages = [work1, work2, work3, work4, work5, work6]
-const galleryPhotos = [
-  ...featured.map((f) => ({ ...f, captionKey: `pages.team.gallery.${f.key}` })),
-  ...workImages.map((image, i) => ({
-    key: `work-${i}`,
+const teamWorkImages = [work1, work2, work3, work4, work5, work6]
+const teamGalleryPhotos = [
+  ...featuredPhotos.map((photo) => ({ ...photo, captionKey: `pages.team.gallery.${photo.key}` })),
+  ...teamWorkImages.map((image, index) => ({
+    key: `work-${index}`,
     image,
     captionKey: 'pages.team.galleryTitle',
   })),
 ]
 
-const lightbox = ref({ open: false, index: 0 })
-function openLightbox(i) {
-  lightbox.value = { open: true, index: i }
+const galleryLightbox = ref({ open: false, index: 0 })
+function openLightbox(index) {
+  galleryLightbox.value = { open: true, index }
 }
 function closeLightbox() {
-  lightbox.value.open = false
+  galleryLightbox.value.open = false
 }
-function prevPhoto() {
-  lightbox.value.index = (lightbox.value.index - 1 + galleryPhotos.length) % galleryPhotos.length
+function showPreviousPhoto() {
+  galleryLightbox.value.index =
+    (galleryLightbox.value.index - 1 + teamGalleryPhotos.length) % teamGalleryPhotos.length
 }
-function nextPhoto() {
-  lightbox.value.index = (lightbox.value.index + 1) % galleryPhotos.length
+function showNextPhoto() {
+  galleryLightbox.value.index = (galleryLightbox.value.index + 1) % teamGalleryPhotos.length
 }
-function onKey(e) {
-  if (!lightbox.value.open) return
-  if (e.key === 'Escape') closeLightbox()
-  else if (e.key === 'ArrowLeft') prevPhoto()
-  else if (e.key === 'ArrowRight') nextPhoto()
+function onKey(event) {
+  if (!galleryLightbox.value.open) return
+  if (event.key === 'Escape') closeLightbox()
+  else if (event.key === 'ArrowLeft') showPreviousPhoto()
+  else if (event.key === 'ArrowRight') showNextPhoto()
 }
 
 watch(
-  () => lightbox.value.open,
-  (open) => {
-    document.body.style.overflow = open ? 'hidden' : ''
+  () => galleryLightbox.value.open,
+  (isOpen) => {
+    document.body.style.overflow = isOpen ? 'hidden' : ''
   },
 )
 onMounted(() => window.addEventListener('keydown', onKey))
@@ -136,7 +137,7 @@ onBeforeUnmount(() => {
 
         <div class="gallery-grid">
           <button
-            v-for="(photo, i) in galleryPhotos"
+            v-for="(photo, i) in teamGalleryPhotos"
             :key="photo.key"
             v-reveal="i * 55"
             type="button"
@@ -144,7 +145,7 @@ onBeforeUnmount(() => {
             :aria-label="$t(photo.captionKey)"
             @click="openLightbox(i)"
           >
-            <img :src="photo.image" :alt="$t(photo.captionKey)" loading="lazy" />
+            <img :src="photo.image" :alt="$t(photo.captionKey)" loading="lazy" decoding="async" />
             <span class="g-caption">
               <span class="g-dot" aria-hidden="true" />
               {{ $t(photo.captionKey) }}
@@ -182,7 +183,7 @@ onBeforeUnmount(() => {
 
     <Teleport to="body">
       <div
-        v-if="lightbox.open"
+        v-if="galleryLightbox.open"
         class="lightbox"
         role="dialog"
         aria-modal="true"
@@ -201,46 +202,32 @@ onBeforeUnmount(() => {
           type="button"
           class="lb-btn lb-prev"
           :aria-label="$t('common.previous')"
-          @click.stop="prevPhoto"
+          @click.stop="showPreviousPhoto"
         >
           <AppIcon name="prev" :size="22" />
         </button>
         <img
           class="lb-img"
-          :src="galleryPhotos[lightbox.index].image"
-          :alt="$t(galleryPhotos[lightbox.index].captionKey)"
+          :src="teamGalleryPhotos[galleryLightbox.index].image"
+          :alt="$t(teamGalleryPhotos[galleryLightbox.index].captionKey)"
+          decoding="async"
         />
-        <span class="lb-caption">{{ $t(galleryPhotos[lightbox.index].captionKey) }}</span>
+        <span class="lb-caption">{{ $t(teamGalleryPhotos[galleryLightbox.index].captionKey) }}</span>
         <button
           type="button"
           class="lb-btn lb-next"
           :aria-label="$t('common.next')"
-          @click.stop="nextPhoto"
+          @click.stop="showNextPhoto"
         >
           <AppIcon name="next" :size="22" />
         </button>
-        <span class="lb-count">{{ lightbox.index + 1 }} / {{ galleryPhotos.length }}</span>
+        <span class="lb-count">{{ galleryLightbox.index + 1 }} / {{ teamGalleryPhotos.length }}</span>
       </div>
     </Teleport>
   </div>
 </template>
 
 <style scoped>
-.eyebrow-dark {
-  color: var(--goldd);
-}
-.eyebrow-dark::before,
-.eyebrow-dark::after {
-  background: var(--goldd);
-}
-:global([data-theme='dark'] .eyebrow-dark) {
-  color: var(--gold2);
-}
-:global([data-theme='dark'] .eyebrow-dark::before),
-:global([data-theme='dark'] .eyebrow-dark::after) {
-  background: var(--gold);
-}
-
 .team-intro,
 .team-members,
 .team-gallery,

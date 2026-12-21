@@ -2,7 +2,7 @@
 import { computed, nextTick, onBeforeUnmount, reactive, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import AppIcon from '@/components/ui/AppIcon.vue'
-import logoLight from '@/assets/images/logo-light.png'
+import logoLight from '@/assets/images/logo-light.webp'
 import {
   serviceOptions,
   stagePrompts,

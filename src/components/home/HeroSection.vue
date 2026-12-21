@@ -4,179 +4,252 @@ import { RouterLink } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import AppIcon from '@/components/ui/AppIcon.vue'
 import { HERO_SLIDES, HERO_AUDIO, HERO_AUDIO_ON_FIRST_TOUCH } from '@/constants/site'
-import van1 from '@/assets/images/vans/van-1.jpeg'
-import van2 from '@/assets/images/vans/van-2.jpeg'
-import van3 from '@/assets/images/vans/van-3.jpeg'
+import van1 from '@/assets/images/vans/van-01.webp'
+import van2 from '@/assets/images/vans/van-02.webp'
+import van3 from '@/assets/images/vans/van-03.webp'
 
 const { t } = useI18n()
 const SLIDE_MS = 5000
 const VAN_MS = 3000
 const slides = HERO_SLIDES
-const thumbs = [
+const prefersReducedMotion =
+  typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+const prefersReducedData =
+  typeof navigator !== 'undefined' && navigator.connection?.saveData === true
+const useLightHero = prefersReducedMotion || prefersReducedData
+
+const vanThumbnails = [
   [van1, { objectPosition: '62% 50%' }],
   [van2, {}],
   [van3, {}],
-].map(([src, style], i) => ({ src, style, caption: t(`hero.pill${i + 1}`) }))
+].map(([src, style], index) => ({ src, style, caption: t(`hero.pill${index + 1}`) }))
 
-// Van cards: 0 = center, 1 = right, 2 = left
-const front = ref(1)
-const vanPos = (n) => (n - front.value + thumbs.length) % thumbs.length
-let vanTimer
+const activeVanIndex = ref(1)
+const getVanPosition = (vanIndex) =>
+  (vanIndex - activeVanIndex.value + vanThumbnails.length) % vanThumbnails.length
+let vanRotationTimer
 
 const root = ref(null)
-const i = ref(0)
-const paused = ref(false)
+const activeSlideIndex = ref(0)
+const paused = ref(useLightHero)
 const muted = ref(false)
 const inView = ref(true)
-const segEls = ref([])
-const videoEls = ref([])
-const audio = ref(null)
-const hasAudio = ref(false)
+const segmentEls = ref([])
+const slideVideoEls = ref([])
+const audioEl = ref(null)
+const hasAudio = ref(Boolean(HERO_AUDIO))
 const audioUnlocked = ref(false)
-let timer
-let start = 0
-let left = SLIDE_MS
-let observer
+let slideTimer
+let timerStartedAt = 0
+let remainingMs = SLIDE_MS
+let intersectionObserver
 let unlockBound = false
+let initialAudioStarted = false
+let audioRetryTimer
 
-const setSeg = (el, n) => {
-  if (el) segEls.value[n] = el
+const setSegmentEl = (el, slideIndex) => {
+  if (el) segmentEls.value[slideIndex] = el
 }
-const setVideo = (el, n) => {
-  if (el) videoEls.value[n] = el
+const setSlideVideoEl = (el, slideIndex) => {
+  if (el) slideVideoEls.value[slideIndex] = el
 }
-const syncVideos = () => {
-  videoEls.value.forEach((v, n) => {
-    if (!v) return
-    if (n === i.value && !paused.value && !document.hidden) v.play().catch(() => { })
-    else v.pause()
+const syncSlideVideos = () => {
+  slideVideoEls.value.forEach((videoEl, slideIndex) => {
+    if (!videoEl) return
+    const shouldPlay =
+      slideIndex === activeSlideIndex.value && !paused.value && inView.value && !document.hidden
+    if (shouldPlay) videoEl.play().catch(() => {})
+    else videoEl.pause()
   })
 }
-const syncSound = () => {
-  const a = audio.value
-  if (!a) return
+const syncAudio = () => {
+  const audio = audioEl.value
+  if (!audio) return
   const shouldPlay = !muted.value && inView.value && !paused.value && !document.hidden
-  if (shouldPlay) {
-    if (audioUnlocked.value) a.muted = false
-    const p = a.play()
-    if (p && typeof p.catch === 'function') p.catch(() => bindUnlock())
-  } else {
-    a.pause()
+  if (!shouldPlay) {
+    audio.pause()
+    return
+  }
+  if (audioUnlocked.value) audio.muted = false
+  const playback = audio.play()
+  if (playback && typeof playback.catch === 'function') {
+    playback.catch(() => {
+      if (audioUnlocked.value && audioEl.value) {
+        audioEl.value.muted = true
+        audioUnlocked.value = false
+      }
+      bindUnlock()
+    })
   }
 }
-const unlock = (e) => {
+const startInitialAudio = async () => {
+  if (initialAudioStarted || !audioEl.value) return
+  if (muted.value || !inView.value || paused.value || document.hidden) return
+  initialAudioStarted = true
+  const audio = audioEl.value
+  audio.volume = 1
+  audio.muted = false
+  try {
+    await audio.play()
+    audioUnlocked.value = true
+    clearTimeout(audioRetryTimer)
+    unbindUnlock()
+  } catch {
+    audio.muted = true
+    const playback = audio.play()
+    if (playback && typeof playback.catch === 'function') playback.catch(() => {})
+    bindUnlock()
+    clearTimeout(audioRetryTimer)
+    audioRetryTimer = setTimeout(() => {
+      if (
+        !audioEl.value ||
+        muted.value ||
+        audioUnlocked.value ||
+        paused.value ||
+        !inView.value ||
+        document.hidden
+      )
+        return
+      audioEl.value.muted = false
+      const retry = audioEl.value.play()
+      if (retry && typeof retry.then === 'function') {
+        retry
+          .then(() => {
+            audioUnlocked.value = true
+            unbindUnlock()
+          })
+          .catch(() => {
+            if (audioEl.value) audioEl.value.muted = true
+          })
+      } else {
+        audioUnlocked.value = true
+        unbindUnlock()
+      }
+    }, 1200)
+  }
+}
+const onAudioError = () => {
+  hasAudio.value = false
+  clearTimeout(audioRetryTimer)
+  unbindUnlock()
+}
+const unlock = (event) => {
   if (muted.value || !inView.value) return
-  if (e?.target?.closest?.('.ctl.sound')) return
+  if (event?.target?.closest?.('.ctl.sound')) return
+  clearTimeout(audioRetryTimer)
   audioUnlocked.value = true
-  syncSound()
-  if (audio.value && !audio.value.paused && !audio.value.muted) unbindUnlock()
+  syncAudio()
+  if (audioEl.value && !audioEl.value.paused && !audioEl.value.muted) unbindUnlock()
 }
 const bindUnlock = () => {
   if (unlockBound || !HERO_AUDIO_ON_FIRST_TOUCH) return
   unlockBound = true
   window.addEventListener('pointerdown', unlock, { passive: true })
+  window.addEventListener('mousedown', unlock, { passive: true })
+  window.addEventListener('click', unlock, { passive: true })
   window.addEventListener('keydown', unlock)
   window.addEventListener('touchstart', unlock, { passive: true })
+  window.addEventListener('scroll', unlock, { passive: true })
 }
 const unbindUnlock = () => {
   if (!unlockBound) return
   unlockBound = false
   window.removeEventListener('pointerdown', unlock)
+  window.removeEventListener('mousedown', unlock)
+  window.removeEventListener('click', unlock)
   window.removeEventListener('keydown', unlock)
   window.removeEventListener('touchstart', unlock)
+  window.removeEventListener('scroll', unlock)
 }
-const run = (ms = SLIDE_MS) => {
-  clearTimeout(timer)
-  start = Date.now()
-  left = ms
-  if (!paused.value) timer = setTimeout(() => go(i.value + 1), ms)
+const startSlideTimer = (durationMs = SLIDE_MS) => {
+  clearTimeout(slideTimer)
+  timerStartedAt = Date.now()
+  remainingMs = durationMs
+  if (paused.value) return
+  slideTimer = setTimeout(() => goToSlide(activeSlideIndex.value + 1), durationMs)
 }
-function go(n, restartAudio = false) {
-  i.value = (n + slides.length) % slides.length
-  const v = videoEls.value[i.value]
-  if (v) v.currentTime = 0
-  if (restartAudio && audio.value) {
+function goToSlide(slideIndex, restartAudio = false) {
+  activeSlideIndex.value = (slideIndex + slides.length) % slides.length
+  const videoEl = slideVideoEls.value[activeSlideIndex.value]
+  if (videoEl) videoEl.currentTime = 0
+  if (restartAudio && audioEl.value) {
     try {
-      audio.value.currentTime = 0
+      audioEl.value.currentTime = 0
     } catch {
-      // ignore: audio metadata may not be ready yet
+      // Audio metadata may not be ready yet.
     }
-    syncSound()
+    syncAudio()
   }
   nextTick(() => {
-    const seg = segEls.value[i.value]
-    if (!seg) return
-    seg.classList.remove('cur', 'done')
-    void seg.offsetWidth
-    seg.classList.add('cur')
+    const segmentEl = segmentEls.value[activeSlideIndex.value]
+    if (!segmentEl) return
+    segmentEl.classList.remove('cur', 'done')
+    void segmentEl.offsetWidth
+    segmentEl.classList.add('cur')
   })
-  run(SLIDE_MS)
-  syncVideos()
+  startSlideTimer(SLIDE_MS)
+  syncSlideVideos()
 }
-function toggle() {
+function togglePlayback() {
   paused.value = !paused.value
   if (paused.value) {
-    clearTimeout(timer)
-    left -= Date.now() - start
-  } else run(Math.max(left, 300))
-  syncVideos()
-  syncSound()
+    clearTimeout(slideTimer)
+    remainingMs -= Date.now() - timerStartedAt
+  } else startSlideTimer(Math.max(remainingMs, 300))
+  syncSlideVideos()
+  syncAudio()
 }
-function toggleSound() {
+function toggleAudio() {
+  clearTimeout(audioRetryTimer)
   muted.value = !muted.value
   if (!muted.value) audioUnlocked.value = true
-  syncSound()
-  if (!muted.value && audio.value && !audio.value.paused && !audio.value.muted) unbindUnlock()
+  syncAudio()
+  if (!muted.value && audioEl.value && !audioEl.value.paused && !audioEl.value.muted) unbindUnlock()
 }
-function onCanplay(n) {
-  if (n === i.value) syncVideos()
+function onCanplay(slideIndex) {
+  if (slideIndex === activeSlideIndex.value) syncSlideVideos()
 }
-function onError(n) {
-  if (n === i.value && slides.length > 1) go(n + 1)
+function onError(slideIndex) {
+  if (slideIndex === activeSlideIndex.value && slides.length > 1) goToSlide(slideIndex + 1)
 }
-function onEnded(n) {
-  if (n === i.value) go(n + 1)
+function onEnded(slideIndex) {
+  if (slideIndex === activeSlideIndex.value) goToSlide(slideIndex + 1)
 }
 const onVisibility = () => {
-  syncVideos()
-  syncSound()
+  syncSlideVideos()
+  syncAudio()
+  startInitialAudio()
 }
 onMounted(() => {
   document.addEventListener('visibilitychange', onVisibility)
-  observer = new IntersectionObserver(
+  intersectionObserver = new IntersectionObserver(
     ([entry]) => {
       inView.value = !!entry && entry.isIntersecting && entry.intersectionRatio >= 0.35
-      syncVideos()
-      syncSound()
+      syncSlideVideos()
+      syncAudio()
+      startInitialAudio()
     },
     { threshold: [0, 0.35, 0.6] },
   )
-  if (root.value) observer.observe(root.value)
-  run()
-  syncVideos()
-  vanTimer = setInterval(() => {
-    if (!document.hidden) front.value = (front.value + 1) % thumbs.length
-  }, VAN_MS)
+  if (root.value) intersectionObserver.observe(root.value)
+  startSlideTimer()
+  syncSlideVideos()
+  if (!useLightHero) {
+    vanRotationTimer = setInterval(() => {
+      if (!document.hidden) activeVanIndex.value = (activeVanIndex.value + 1) % vanThumbnails.length
+    }, VAN_MS)
+  }
   if (HERO_AUDIO) {
-    fetch(HERO_AUDIO, { method: 'HEAD' })
-      .then((r) => {
-        const type = (r.headers.get('content-type') || '').toLowerCase()
-        hasAudio.value =
-          r.ok && (type.startsWith('audio/') || /\.(mp3|m4a|aac|ogg|wav)$/i.test(HERO_AUDIO))
-        if (hasAudio.value)
-          nextTick(() => {
-            bindUnlock()
-            syncSound()
-          })
-      })
-      .catch(() => { })
+    bindUnlock()
+    nextTick(startInitialAudio)
   }
 })
 onBeforeUnmount(() => {
-  clearTimeout(timer)
-  clearInterval(vanTimer)
+  clearTimeout(slideTimer)
+  clearTimeout(audioRetryTimer)
+  clearInterval(vanRotationTimer)
   document.removeEventListener('visibilitychange', onVisibility)
-  observer?.disconnect()
+  intersectionObserver?.disconnect()
   unbindUnlock()
 })
 </script>
@@ -205,33 +278,41 @@ onBeforeUnmount(() => {
       <div class="media" :class="{ paused }" data-v="5">
         <div class="frame">
           <div class="stage" role="region" aria-roledescription="carousel" aria-label="Dubai skyline">
-            <video v-for="(s, n) in slides" :key="s.src" :ref="(el) => setVideo(el, n)" class="slide"
-              :class="{ on: n === i }" :src="s.src" :poster="s.poster"
-              :preload="n === i || n === (i + 1) % slides.length ? 'auto' : 'none'" muted playsinline loop
-              :aria-label="$t('hero.goTo', { n: n + 1 })" @canplay="onCanplay(n)" @ended="onEnded(n)"
-              @error="onError(n)" />
-            <audio v-if="HERO_AUDIO && hasAudio" ref="audio" :src="HERO_AUDIO" loop muted
-              preload="auto" />
+            <video v-for="(slide, slideIndex) in slides" :key="slide.src" :ref="(el) => setSlideVideoEl(el, slideIndex)"
+              class="slide" :class="{ on: slideIndex === activeSlideIndex }" :src="slide.src"
+              :poster="slide.poster"
+              :preload="slideIndex === activeSlideIndex ? (prefersReducedData ? 'metadata' : 'auto') : 'none'"
+              muted playsinline loop :aria-label="$t('hero.goTo', { n: slideIndex + 1 })"
+              @canplay="onCanplay(slideIndex)" @ended="onEnded(slideIndex)" @error="onError(slideIndex)" />
+            <audio v-if="HERO_AUDIO && hasAudio" ref="audioEl" :src="HERO_AUDIO" autoplay muted loop
+              :preload="prefersReducedData ? 'metadata' : 'auto'" @canplay="startInitialAudio"
+              @error="onAudioError" />
             <span class="badge">{{ $t('hero.badge') }}</span>
             <div class="bar">
               <div class="segs">
-                <button v-for="(_, n) in slides" :key="n" :ref="(el) => setSeg(el, n)" class="seg"
-                  :class="{ done: n < i, cur: n === i }" :aria-label="$t('hero.goTo', { n: n + 1 })" @click="go(n, true)">
+                <button v-for="(_, slideIndex) in slides" :key="slideIndex" type="button"
+                  :ref="(el) => setSegmentEl(el, slideIndex)" class="seg"
+                  :class="{ done: slideIndex < activeSlideIndex, cur: slideIndex === activeSlideIndex }"
+                  :aria-label="$t('hero.goTo', { n: slideIndex + 1 })" @click="goToSlide(slideIndex, true)">
                   <i />
                 </button>
               </div>
               <div class="btns">
-                <button class="ctl" :aria-label="$t('hero.prev')" @click="go(i - 1, true)">
+                <button type="button" class="ctl" :aria-label="$t('hero.prev')"
+                  @click="goToSlide(activeSlideIndex - 1, true)">
                   <AppIcon name="prev" :size="16" class="flip-rtl" />
                 </button>
-                <button class="ctl" :aria-label="paused ? $t('hero.play') : $t('hero.pause')" @click="toggle">
+                <button type="button" class="ctl" :aria-label="paused ? $t('hero.play') : $t('hero.pause')"
+                  @click="togglePlayback">
                   <AppIcon :name="paused ? 'play' : 'pause'" :size="16" />
                 </button>
-                <button class="ctl" :aria-label="$t('hero.next')" @click="go(i + 1, true)">
+                <button type="button" class="ctl" :aria-label="$t('hero.next')"
+                  @click="goToSlide(activeSlideIndex + 1, true)">
                   <AppIcon name="next" :size="16" class="flip-rtl" />
                 </button>
-                <button class="ctl sound" :class="{ on: !muted }"
-                  :aria-label="muted ? $t('hero.unmute') : $t('hero.mute')" :aria-pressed="!muted" @click="toggleSound">
+                <button v-if="HERO_AUDIO && hasAudio" type="button" class="ctl sound" :class="{ on: !muted }"
+                  :aria-label="muted ? $t('hero.unmute') : $t('hero.mute')" :aria-pressed="!muted"
+                  @click="toggleAudio">
                   <AppIcon :name="muted ? 'mute' : 'volume'" :size="16" />
                 </button>
               </div>
@@ -239,9 +320,10 @@ onBeforeUnmount(() => {
           </div>
         </div>
         <div class="vans">
-          <figure v-for="(v, n) in thumbs" :key="n" class="tv" :class="`pos-${vanPos(n)}`">
+          <figure v-for="(van, vanIndex) in vanThumbnails" :key="vanIndex" class="tv"
+            :class="`pos-${getVanPosition(vanIndex)}`">
             <div class="card">
-              <img :src="v.src" :alt="v.caption" :style="v.style" />
+              <img :src="van.src" :alt="van.caption" :style="van.style" loading="lazy" decoding="async" />
             </div>
           </figure>
         </div>

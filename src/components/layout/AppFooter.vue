@@ -18,7 +18,7 @@ import {
   TIKTOK_URL,
   whatsappLink,
 } from '@/constants/site'
-import logoLight from '@/assets/images/logo-light.png'
+import logoLight from '@/assets/images/logo-light.webp'
 
 const { locale } = useI18n()
 const navLinks = [
@@ -51,6 +51,7 @@ const desktopServices = services.slice(0, 10)
           <p class="mt-5 max-w-[34ch] leading-7">{{ $t('footer.description') }}</p>
           <div class="mt-6 flex flex-wrap gap-2.5">
             <button
+              type="button"
               v-for="l in [
                 ['en', 'English'],
                 ['ar', 'العربية'],

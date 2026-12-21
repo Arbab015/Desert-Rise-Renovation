@@ -1,5 +1,5 @@
 ﻿<script setup>
-import { reactive } from 'vue'
+import { reactive, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import AppIcon from '@/components/ui/AppIcon.vue'
 import { services } from '@/data/services'
@@ -11,27 +11,69 @@ import {
   PHONE_OFFICE_LABEL,
   whatsappLink,
 } from '@/constants/site'
+import { sendMail } from '@/utils/sendMail'
 
 const { t } = useI18n()
 const { selectedService } = useServicesState()
-const form = reactive({ name: '', phone: '', message: '' })
+const form = reactive({ name: '', phone: '', email: '', message: '' })
+const errors = reactive({ name: '', phone: '', email: '', message: '' })
+const sent = ref(false)
+const sending = ref(false)
+const submitError = ref('')
 
 const mapQuery = encodeURIComponent('M&S Business Center Al Garhoud Dubai UAE')
 const mapEmbed = `https://www.google.com/maps?q=${mapQuery}&output=embed`
 const mapLink = 'https://maps.app.goo.gl/Ejzvzn3pbaLtcNKS9?g_st=ic'
 
-function submit() {
+watch(form, () => {
+  Object.keys(errors).forEach((key) => {
+    errors[key] = ''
+  })
+  sent.value = false
+  submitError.value = ''
+})
+
+function validate() {
+  errors.name = form.name.length >= 2 ? '' : t('contact.errors.name')
+  errors.phone = form.phone.replace(/\D/g, '').length >= 7 ? '' : t('contact.errors.phone')
+  errors.email = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email) ? '' : t('contact.errors.email')
+  errors.message = form.message.length >= 10 ? '' : t('contact.errors.message')
+  return !Object.values(errors).some(Boolean)
+}
+
+async function submit() {
+  if (!validate() || sending.value) return
   const service =
     selectedService.value && selectedService.value !== 'other'
       ? t(`services.items.${selectedService.value}.name`)
       : t('contact.other')
-  const text = t('contact.whatsapp', {
+  const subject = t('contact.emailSubject', { name: form.name })
+  const body = t('contact.emailBody', {
     name: form.name,
     phone: form.phone,
+    email: form.email,
     service,
     message: form.message,
   })
-  window.open(whatsappLink(text), '_blank', 'noopener')
+  sending.value = true
+  submitError.value = ''
+  sent.value = false
+  try {
+    await sendMail({
+      type: 'project',
+      name: form.name,
+      phone: form.phone,
+      email: form.email,
+      service,
+      subject,
+      body,
+    })
+    sent.value = true
+  } catch {
+    submitError.value = t('common.sendError')
+  } finally {
+    sending.value = false
+  }
 }
 </script>
 
@@ -85,57 +127,83 @@ function submit() {
           </div>
         </div>
 
-        <form v-reveal="90" class="quote-form" @submit.prevent="submit">
+        <form v-reveal="90" class="quote-form" novalidate @submit.prevent="submit">
           <div class="form-top">
-            <p class="form-tag">{{ $t('contact.send') }}</p>
+            <p class="form-tag">{{ $t('pages.contactPage.formEyebrow') }}</p>
             <h3 class="form-heading">{{ $t('contact.heading') }}</h3>
           </div>
           <div class="form-row">
             <label class="field">
-              <span class="field-label">{{ $t('contact.name') }}</span>
+              <span class="field-label">{{ $t('contact.name') }} <span class="req">*</span></span>
               <input
                 v-model.trim="form.name"
                 class="input"
+                :class="{ 'is-invalid': errors.name }"
                 required
                 autocomplete="name"
                 :placeholder="$t('contact.name')"
               />
+              <span v-if="errors.name" class="field-error" role="alert">{{ errors.name }}</span>
             </label>
             <label class="field">
-              <span class="field-label">{{ $t('contact.phone') }}</span>
+              <span class="field-label">{{ $t('contact.phone') }} <span class="req">*</span></span>
               <input
                 v-model.trim="form.phone"
                 class="input"
+                :class="{ 'is-invalid': errors.phone }"
                 required
                 type="tel"
                 inputmode="tel"
                 autocomplete="tel"
                 :placeholder="$t('contact.phone')"
               />
+              <span v-if="errors.phone" class="field-error" role="alert">{{ errors.phone }}</span>
+            </label>
+          </div>
+          <div class="form-row">
+            <label class="field">
+              <span class="field-label">{{ $t('pages.contactPage.email') }} <span class="req">*</span></span>
+              <input
+                v-model.trim="form.email"
+                class="input"
+                :class="{ 'is-invalid': errors.email }"
+                required
+                type="email"
+                autocomplete="email"
+                :placeholder="EMAIL"
+              />
+              <span v-if="errors.email" class="field-error" role="alert">{{ errors.email }}</span>
+            </label>
+            <label class="field">
+              <span class="field-label">{{ $t('contact.service') }}</span>
+              <select v-model="selectedService" class="input">
+                <option value="">{{ $t('contact.service') }}</option>
+                <option v-for="s in services" :key="s.id" :value="s.id">
+                  {{ $t(`services.items.${s.id}.name`) }}
+                </option>
+                <option value="other">{{ $t('contact.other') }}</option>
+              </select>
             </label>
           </div>
           <label class="field">
-            <span class="field-label">{{ $t('contact.service') }}</span>
-            <select v-model="selectedService" class="input">
-              <option value="">{{ $t('contact.service') }}</option>
-              <option v-for="s in services" :key="s.id" :value="s.id">
-                {{ $t(`services.items.${s.id}.name`) }}
-              </option>
-              <option value="other">{{ $t('contact.other') }}</option>
-            </select>
-          </label>
-          <label class="field">
-            <span class="field-label">{{ $t('contact.message') }}</span>
+            <span class="field-label">{{ $t('contact.message') }} <span class="req">*</span></span>
             <textarea
               v-model.trim="form.message"
               class="input input-area"
+              :class="{ 'is-invalid': errors.message }"
               rows="5"
               :placeholder="$t('contact.message')"
             />
+            <span v-if="errors.message" class="field-error" role="alert">{{ errors.message }}</span>
           </label>
-          <button class="btn btn-gold send-btn" type="submit">
-            <AppIcon name="whatsapp" :size="18" />
-            <span>{{ $t('contact.send') }}</span>
+          <p v-if="submitError" class="form-error" role="alert">{{ submitError }}</p>
+          <p v-if="sent" class="form-confirm" role="status">
+            <AppIcon name="check" :size="18" />
+            <span>{{ $t('contact.confirmation') }}</span>
+          </p>
+          <button class="btn btn-gold send-btn" type="submit" :disabled="sending">
+            <AppIcon name="mail" :size="18" />
+            <span>{{ sending ? $t('common.sending') : $t('contact.send') }}</span>
           </button>
         </form>
       </div>
@@ -425,11 +493,49 @@ function submit() {
   min-height: 136px;
   line-height: 1.75;
 }
+.input.is-invalid {
+  border-color: #d64545;
+}
+.field-error {
+  display: block;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: #c53030;
+}
+.req { color: #d64545; margin-inline-start: 2px; }
+.form-confirm {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  margin: 0;
+  padding: 13px 15px;
+  border: 1px solid color-mix(in srgb, #25a35a 40%, var(--line));
+  border-radius: 14px;
+  background: color-mix(in srgb, #25a35a 9%, var(--sf));
+  color: var(--ink);
+  font-size: 13.5px;
+  line-height: 1.6;
+}
+.form-confirm svg {
+  flex: none;
+  margin-top: 2px;
+  color: #1f8f4d;
+}
+.form-error {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #c53030;
+}
 .send-btn {
   margin-top: 8px;
   align-self: flex-start;
   min-width: 220px;
   justify-content: center;
+}
+.send-btn:disabled {
+  opacity: 0.65;
+  cursor: wait;
 }
 
 .map-card {

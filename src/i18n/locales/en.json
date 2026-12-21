@@ -385,15 +385,25 @@
       "title": "Leave a review",
       "lead": "Share your experience with Desert Rise Renovation.",
       "name": "Your name (optional)",
+      "email": "Your email address",
+      "emailPlaceholder": "you{'@'}example.com",
       "review": "Your review",
       "placeholder": "Write your review here...",
-      "submit": "Send on WhatsApp",
-      "cancel": "Cancel"
+      "submit": "Send now",
+      "cancel": "Cancel",
+      "emailSubject": "Review for Desert Rise Renovation",
+      "emailBody": "Hello Desert Rise Renovation,\n\nI would like to leave a review.\n\nName: {name}\nEmail: {email}\nReview:\n{review}",
+      "confirmation": "Thank you! Your review has been sent successfully.",
+      "errors": {
+        "name": "Please enter at least 2 characters for your name.",
+        "email": "Please enter a valid email address.",
+        "review": "Please write at least 10 characters so we can understand your experience."
+      }
     }
   },
   "contact": {
     "heading": "Start your project",
-    "lead": "Tell us what you need and we will reply on WhatsApp.",
+    "lead": "Tell us what you need and we will reply by email.",
     "mobile": "Mobile / WhatsApp",
     "office": "Office line",
     "location": "Office location",
@@ -403,8 +413,16 @@
     "service": "Service",
     "other": "Other",
     "message": "Describe your project",
-    "send": "Send on WhatsApp",
-    "whatsapp": "Hello Desert Rise, I am {name} ({phone}). Service: {service}. {message}",
+    "send": "Send now",
+    "emailSubject": "Project request from {name}",
+    "emailBody": "Hello Desert Rise,\n\nName: {name}\nPhone: {phone}\nEmail: {email}\nService: {service}\nDetails:\n{message}",
+    "confirmation": "Thank you! Your message has been sent successfully.",
+    "errors": {
+      "name": "Please enter your name (at least 2 characters).",
+      "phone": "Please enter a valid phone number with at least 7 digits.",
+      "email": "Please enter a valid email address.",
+      "message": "Please describe your project in at least 10 characters."
+    },
     "directions": "Get directions",
     "mapTitle": "Desert Rise office location",
     "visitUs": "Visit our office",
@@ -503,7 +521,9 @@
     "breadcrumb": "Breadcrumb",
     "close": "Close",
     "previous": "Previous",
-    "next": "Next"
+    "next": "Next",
+    "sending": "Sending...",
+    "sendError": "Could not send your message. Please try again."
   },
   "pages": {
     "ctaEyebrow": "Let's work together",
@@ -794,7 +814,7 @@
       "socialTitle": "Follow us",
       "formEyebrow": "Send a request",
       "formTitle": "Tell us what you need",
-      "formNote": "Share a few details and we will reply on WhatsApp, usually within minutes.",
+      "formNote": "Share a few details and we will reply by email, usually within minutes.",
       "email": "Email address",
       "area": "Area / community",
       "areaPlaceholder": "e.g. Dubai Marina, Al Garhoud",
@@ -823,7 +843,8 @@
           "a": "We work across Dubai and the surrounding Emirates. Share your location and we will confirm."
         }
       },
-      "waMessage": "Hello Desert Rise,\nName: {name}\nPhone: {phone}\nEmail: {email}\nService: {service}\nArea: {area}\nDetails: {message}"
+      "emailSubject": "Project request from {name}",
+      "emailBody": "Hello Desert Rise,\n\nName: {name}\nPhone: {phone}\nEmail: {email}\nService: {service}\nArea: {area}\nDetails:\n{message}"
     }
   }
 }

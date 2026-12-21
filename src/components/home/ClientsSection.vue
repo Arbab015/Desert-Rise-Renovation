@@ -1,7 +1,7 @@
-﻿<script setup>
-import logoBirchfort from '@/assets/images/Clients logo/Birchfort.png'
-import logoMtm from '@/assets/images/Clients logo/MTM Properties.jpeg'
-import logoNextNest from '@/assets/images/Clients logo/Next nest.jpeg'
+<script setup>
+import logoBirchfort from '@/assets/images/clients-logo/birchfort.webp'
+import logoMtm from '@/assets/images/clients-logo/mtm-properties.webp'
+import logoNextNest from '@/assets/images/clients-logo/next-nest.webp'
 
 const clients = [
   {
