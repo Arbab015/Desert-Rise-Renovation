@@ -85,7 +85,7 @@ $recipients = [
 ];
 $recipientKey = strtolower($type) === 'info' ? 'info' : 'contact';
 $to = $recipients[$recipientKey];
-$fromEmail = 'no-reply@drrenovation.ae';
+$fromEmail = $to;
 $fromName = 'Desert Rise Renovation Website';
 $replyName = $name !== '' ? $name : $fromName;
 $replyEmail = $hasValidEmail ? $email : $fromEmail;
