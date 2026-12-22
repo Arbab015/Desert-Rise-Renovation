@@ -5,7 +5,8 @@ import AppIcon from '@/components/ui/AppIcon.vue'
 import { setLocale } from '@/i18n'
 import { services, popularIds } from '@/data/services'
 import {
-  EMAIL,
+  EMAIL_CONTACT,
+  EMAIL_INFO,
   FACEBOOK_URL,
   INSTAGRAM_URL,
   LINKEDIN_URL,
@@ -140,7 +141,10 @@ const desktopServices = services.slice(0, 10)
               <a :href="`tel:${PHONE_OFFICE}`">{{ PHONE_OFFICE_LABEL }}</a>
             </li>
             <li>
-              <a :href="`mailto:${EMAIL}`">{{ EMAIL }}</a>
+              <a :href="`mailto:${EMAIL_CONTACT}`">{{ EMAIL_CONTACT }}</a>
+            </li>
+            <li>
+              <a :href="`mailto:${EMAIL_INFO}`">{{ EMAIL_INFO }}</a>
             </li>
             <li>
               <a :href="whatsappLink()" target="_blank" rel="noopener">{{

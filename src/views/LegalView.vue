@@ -5,7 +5,7 @@ import { useI18n } from 'vue-i18n'
 import PageHero from '@/components/layout/PageHero.vue'
 import AppIcon from '@/components/ui/AppIcon.vue'
 import { legalContent } from '@/data/legalContent'
-import { EMAIL, PHONE_MOBILE, PHONE_MOBILE_LABEL, whatsappLink } from '@/constants/site'
+import { EMAIL_CONTACT, EMAIL_INFO, PHONE_MOBILE, PHONE_MOBILE_LABEL, whatsappLink } from '@/constants/site'
 
 const route = useRoute()
 const { locale } = useI18n()
@@ -62,10 +62,14 @@ const crumbs = computed(() => [{ label: content.value.title }])
                 <AppIcon name="phone" :size="16" />
                 <span dir="ltr">{{ PHONE_MOBILE_LABEL }}</span>
               </a>
-              <a :href="`mailto:${EMAIL}`">
-                <AppIcon name="mail" :size="16" />
-                <span>{{ EMAIL }}</span>
-              </a>
+            <a :href="`mailto:${EMAIL_CONTACT}`">
+              <AppIcon name="mail" :size="18" />
+              <span>{{ EMAIL_CONTACT }}</span>
+            </a>
+            <a :href="`mailto:${EMAIL_INFO}`">
+              <AppIcon name="mail" :size="18" />
+              <span>{{ EMAIL_INFO }}</span>
+            </a>
               <a :href="whatsappLink()" target="_blank" rel="noopener">
                 <AppIcon name="whatsapp" :size="16" />
                 <span>{{ $t('footer.whatsapp') }}</span>

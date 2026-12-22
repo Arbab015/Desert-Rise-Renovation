@@ -91,7 +91,7 @@ h3 {
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, transparent 42%, rgba(7, 11, 22, 0.55));
+  background: linear-gradient(180deg, transparent 55%, rgba(7, 11, 22, 0.35));
   pointer-events: none;
 }
 .why-media.no-photo {
@@ -104,30 +104,32 @@ h3 {
 }
 .why-badge {
   position: absolute;
-  left: 20px;
-  bottom: 20px;
+  left: 14px;
+  bottom: 14px;
   z-index: 2;
   display: inline-flex;
   flex-direction: column;
-  padding: 12px 18px;
+  gap: 2px;
+  padding: 8px 12px;
   border: 1px solid rgba(245, 221, 145, 0.35);
-  border-radius: 14px;
-  background: rgba(7, 11, 22, 0.62);
+  border-radius: 10px;
+  background: rgba(7, 11, 22, 0.5);
   color: #fff;
   backdrop-filter: blur(8px);
 }
 [dir='rtl'] .why-badge {
   left: auto;
-  right: 20px;
+  right: 14px;
 }
 .why-badge strong {
-  font-size: 26px;
+  font-size: 18px;
   line-height: 1;
   color: var(--gold2);
 }
 .why-badge span {
-  font-size: 12px;
-  letter-spacing: 0.04em;
+  font-size: 10px;
+  line-height: 1.3;
+  letter-spacing: 0.03em;
   color: #e7dec8;
 }
 .why-features {
@@ -171,23 +173,22 @@ h3 {
 }
 @media (max-width: 640px) {
   .why-badge {
-    left: 10px;
-    bottom: 10px;
-    padding: 7px 10px;
-    gap: 2px;
-    border-radius: 10px;
+    left: 8px;
+    bottom: 8px;
+    padding: 5px 8px;
+    gap: 1px;
+    border-radius: 8px;
   }
   [dir='rtl'] .why-badge {
     left: auto;
-    right: 10px;
+    right: 8px;
   }
   .why-badge strong {
-    font-size: 18px;
+    font-size: 14px;
   }
   .why-badge span {
-    font-size: 9px;
-    letter-spacing: 0.03em;
-    line-height: 1.3;
+    font-size: 8px;
+    letter-spacing: 0.02em;
   }
 }
 </style>

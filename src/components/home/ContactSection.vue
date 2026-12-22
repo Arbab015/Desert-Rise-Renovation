@@ -5,7 +5,8 @@ import AppIcon from '@/components/ui/AppIcon.vue'
 import { services } from '@/data/services'
 import { useServicesState } from '@/composables/useServicesState'
 import {
-  EMAIL,
+  EMAIL_CONTACT,
+  EMAIL_INFO,
   PHONE_MOBILE_LABEL,
   PHONE_OFFICE,
   PHONE_OFFICE_LABEL,
@@ -60,7 +61,7 @@ async function submit() {
   sent.value = false
   try {
     await sendMail({
-      type: 'project',
+      type: 'contact',
       name: form.name,
       phone: form.phone,
       email: form.email,
@@ -102,27 +103,19 @@ async function submit() {
                 <span class="value" dir="ltr">{{ PHONE_OFFICE_LABEL }}</span>
               </span>
             </a>
-            <a class="info-link is-email" :href="`mailto:${EMAIL}`">
+            <a class="info-link is-email" :href="`mailto:${EMAIL_CONTACT}`">
               <span class="icon-box"><AppIcon name="mail" :size="20" /></span>
               <span class="info-text">
                 <span class="label">{{ $t('contact.email') }}</span>
-                <span class="value">{{ EMAIL }}</span>
+                <span class="value">{{ EMAIL_CONTACT }}</span>
               </span>
             </a>
-            <a
-              class="info-link is-location"
-              :href="mapLink"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <span class="icon-box"><AppIcon name="mapPin" :size="20" /></span>
+            <a class="info-link is-email" :href="`mailto:${EMAIL_INFO}`">
+              <span class="icon-box"><AppIcon name="mail" :size="20" /></span>
               <span class="info-text">
-                <span class="label">{{ $t('contact.location') }}</span>
-                <span class="value">{{ $t('contact.locationValue') }}</span>
+                <span class="label">{{ $t('pages.contactPage.infoEmailLabel') }}</span>
+                <span class="value">{{ EMAIL_INFO }}</span>
               </span>
-              <span class="arrow" aria-hidden="true"
-                ><AppIcon name="arrowUpRight" :size="16"
-              /></span>
             </a>
           </div>
         </div>
@@ -170,7 +163,7 @@ async function submit() {
                 required
                 type="email"
                 autocomplete="email"
-                :placeholder="EMAIL"
+                :placeholder="EMAIL_CONTACT"
               />
               <span v-if="errors.email" class="field-error" role="alert">{{ errors.email }}</span>
             </label>

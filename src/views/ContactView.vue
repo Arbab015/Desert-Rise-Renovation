@@ -5,7 +5,8 @@ import AppIcon from '@/components/ui/AppIcon.vue'
 import PageHero from '@/components/layout/PageHero.vue'
 import { services } from '@/data/services'
 import {
-  EMAIL,
+  EMAIL_CONTACT,
+  EMAIL_INFO,
   FACEBOOK_URL,
   INSTAGRAM_URL,
   OFFICE_MAP_EMBED,
@@ -51,9 +52,16 @@ const contactChannels = [
   {
     key: 'email',
     icon: 'mail',
-    href: `mailto:${EMAIL}`,
-    value: EMAIL,
+    href: `mailto:${EMAIL_CONTACT}`,
+    value: EMAIL_CONTACT,
     tone: 'amber',
+  },
+  {
+    key: 'emailInfo',
+    icon: 'mail',
+    href: `mailto:${EMAIL_INFO}`,
+    value: EMAIL_INFO,
+    tone: 'gold',
   },
   {
     key: 'visit',
@@ -135,7 +143,7 @@ async function submitContactForm() {
   isSent.value = false
   try {
     await sendMail({
-      type: 'project',
+      type: 'contact',
       name: contactForm.name,
       phone: contactForm.phone,
       email: contactForm.email,
@@ -170,9 +178,9 @@ async function submitContactForm() {
       <div class="container-x">
         <div v-reveal class="contactChannels-head">
           <span class="eyebrow eyebrow-dark mb-4">{{
-            $t('pages.contactPage.contactChannelsEyebrow')
+            $t('pages.contactPage.channelsEyebrow')
           }}</span>
-          <h2 class="h2">{{ $t('pages.contactPage.contactChannelsTitle') }}</h2>
+          <h2 class="h2">{{ $t('pages.contactPage.channelsTitle') }}</h2>
         </div>
 
         <div class="contactChannels-grid">
@@ -190,13 +198,13 @@ async function submitContactForm() {
             <span class="channel-icon"><AppIcon :name="c.icon" :size="22" /></span>
             <span class="channel-body">
               <span class="channel-label">{{
-                $t(`pages.contactPage.contactChannels.${c.key}.title`)
+                $t(`pages.contactPage.channels.${c.key}.title`)
               }}</span>
               <span class="channel-value">{{ c.i18n ? $t(c.i18n) : c.value }}</span>
-              <span class="channel-desc">{{ $t(`pages.contactPage.contactChannels.${c.key}.desc`) }}</span>
+              <span class="channel-desc">{{ $t(`pages.contactPage.channels.${c.key}.desc`) }}</span>
             </span>
             <span v-if="c.href" class="channel-action">
-              {{ $t(`pages.contactPage.contactChannels.${c.key}.action`) }}
+              {{ $t(`pages.contactPage.channels.${c.key}.action`) }}
               <AppIcon name="arrowUpRight" :size="15" />
             </span>
           </component>
@@ -268,7 +276,7 @@ async function submitContactForm() {
                 :class="{ 'is-invalid': formErrors.email }"
                 type="email"
                 autocomplete="email"
-                :placeholder="EMAIL"
+                :placeholder="EMAIL_CONTACT"
               />
               <span v-if="formErrors.email" class="field-error" role="alert">{{ formErrors.email }}</span>
             </label>
@@ -344,7 +352,11 @@ async function submitContactForm() {
               </li>
               <li>
                 <AppIcon name="mail" :size="18" />
-                <a :href="`mailto:${EMAIL}`">{{ EMAIL }}</a>
+                <a :href="`mailto:${EMAIL_CONTACT}`">{{ EMAIL_CONTACT }}</a>
+              </li>
+              <li>
+                <AppIcon name="mail" :size="18" />
+                <a :href="`mailto:${EMAIL_INFO}`">{{ EMAIL_INFO }}</a>
               </li>
               <li>
                 <AppIcon name="clock" :size="18" />

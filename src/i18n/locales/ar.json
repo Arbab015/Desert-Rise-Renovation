@@ -841,6 +841,11 @@
           "title": "ساعات العمل",
           "desc": "متاحون 24 ساعة طوال أيام الأسبوع.",
           "action": "24/7"
+        },
+        "emailInfo": {
+          "title": "بريد المعلومات",
+          "desc": "للاستفسارات العامة ومعلومات الشركة.",
+          "action": "أرسل بريداً"
         }
       },
       "socialTitle": "تابعنا",
@@ -876,7 +881,8 @@
         }
       },
       "emailSubject": "طلب مشروع من {name}",
-      "emailBody": "مرحباً ديزرت رايز،\n\nالاسم: {name}\nالهاتف: {phone}\nالبريد: {email}\nالخدمة: {service}\nالمنطقة: {area}\nالتفاصيل:\n{message}"
+      "emailBody": "مرحباً ديزرت رايز،\n\nالاسم: {name}\nالهاتف: {phone}\nالبريد: {email}\nالخدمة: {service}\nالمنطقة: {area}\nالتفاصيل:\n{message}",
+      "infoEmailLabel": "بريد المعلومات"
     }
   }
 }

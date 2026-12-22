@@ -809,6 +809,11 @@
           "title": "Working hours",
           "desc": "Available 24 hours a day, 7 days a week.",
           "action": "24/7"
+        },
+        "emailInfo": {
+          "title": "Info email",
+          "desc": "For general enquiries and company information.",
+          "action": "Send email"
         }
       },
       "socialTitle": "Follow us",
@@ -844,7 +849,8 @@
         }
       },
       "emailSubject": "Project request from {name}",
-      "emailBody": "Hello Desert Rise,\n\nName: {name}\nPhone: {phone}\nEmail: {email}\nService: {service}\nArea: {area}\nDetails:\n{message}"
+      "emailBody": "Hello Desert Rise,\n\nName: {name}\nPhone: {phone}\nEmail: {email}\nService: {service}\nArea: {area}\nDetails:\n{message}",
+      "infoEmailLabel": "Info email"
     }
   }
 }

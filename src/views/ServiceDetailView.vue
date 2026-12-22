@@ -10,7 +10,7 @@ import ServiceProcess from '@/components/service/ServiceProcess.vue'
 import ServiceWhy from '@/components/service/ServiceWhy.vue'
 import { services } from '@/data/services'
 import { useServiceDetail } from '@/composables/useServiceDetail'
-import { EMAIL, PHONE_MOBILE, PHONE_MOBILE_LABEL, whatsappLink } from '@/constants/site'
+import { EMAIL_CONTACT, PHONE_MOBILE, PHONE_MOBILE_LABEL, whatsappLink } from '@/constants/site'
 
 const route = useRoute()
 const {
@@ -143,13 +143,13 @@ const {
                   <strong dir="ltr">{{ PHONE_MOBILE_LABEL }}</strong>
                 </span>
               </a>
-              <a class="side-contact-btn" :href="`mailto:${EMAIL}`">
-                <span class="side-contact-btn-icon mail"><AppIcon name="mail" :size="18" /></span>
-                <span>
-                  <small>{{ $t('contact.email') }}</small>
-                  <strong>{{ EMAIL }}</strong>
-                </span>
-              </a>
+            <a class="side-contact-btn" :href="`mailto:${EMAIL_CONTACT}`">
+              <span class="side-contact-btn-icon mail"><AppIcon name="mail" :size="18" /></span>
+              <div>
+                <small>{{ $t('contact.email') }}</small>
+                <strong>{{ EMAIL_CONTACT }}</strong>
+              </div>
+            </a>
             </div>
             <RouterLink
               :to="{ path: '/', hash: '#contact' }"

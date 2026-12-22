@@ -277,28 +277,28 @@ const pad = (n) => String(n).padStart(2, '0')
 .about-badge {
   position: absolute;
   z-index: 2;
-  inset-inline-start: 18px;
-  bottom: 18px;
+  inset-inline-start: 14px;
+  bottom: 14px;
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  padding: 16px 22px;
-  border-radius: 18px;
+  gap: 1px;
+  padding: 10px 14px;
+  border-radius: 12px;
   border: 1px solid rgb(255 255 255 / 0.24);
-  background: rgb(7 11 22 / 0.62);
+  background: rgb(7 11 22 / 0.5);
   color: #fff;
   backdrop-filter: blur(10px);
   box-shadow: 0 20px 40px -24px rgb(0 0 0 / 0.8);
 }
 .about-badge strong {
   font-family: var(--font-display);
-  font-size: 34px;
+  font-size: 22px;
   line-height: 1;
   color: var(--gold2);
 }
 .about-badge span {
-  font-size: 12px;
-  letter-spacing: 0.06em;
+  font-size: 10px;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
   color: #d9d0b6;
 }
@@ -672,18 +672,18 @@ const pad = (n) => String(n).padStart(2, '0')
     gap: 16px;
   }
   .about-badge {
-    inset-inline-start: 10px;
-    bottom: 10px;
-    padding: 8px 10px;
+    inset-inline-start: 8px;
+    bottom: 8px;
+    padding: 6px 9px;
     gap: 1px;
-    border-radius: 12px;
+    border-radius: 9px;
   }
   .about-badge strong {
-    font-size: 20px;
+    font-size: 16px;
   }
   .about-badge span {
-    font-size: 9px;
-    letter-spacing: 0.04em;
+    font-size: 8px;
+    letter-spacing: 0.03em;
   }
   .principles {
     grid-template-columns: 1fr;

@@ -79,8 +79,13 @@ if (
     respond(false, 422, 'Invalid form data');
 }
 
-$to = 'mantech444@gmail.com';
-$fromEmail = 'no-reply@prbc.ae';
+$recipients = [
+    'contact' => 'contact@drrenovation.ae',
+    'info' => 'info@drrenovation.ae',
+];
+$recipientKey = strtolower($type) === 'info' ? 'info' : 'contact';
+$to = $recipients[$recipientKey];
+$fromEmail = 'no-reply@drrenovation.ae';
 $fromName = 'Desert Rise Renovation Website';
 $replyName = $name !== '' ? $name : $fromName;
 $replyEmail = $hasValidEmail ? $email : $fromEmail;
@@ -90,12 +95,15 @@ if ($body === '') {
     $body = "New {$type} from website\n\nName: {$name}\nPhone: {$phone}\nEmail: {$emailForBody}\nService: {$service}\nArea: {$area}\nDetails:\n{$message}";
 }
 
+$cc = $recipientKey === 'contact' ? $recipients['info'] : $recipients['contact'];
+
 $headers = [
     'MIME-Version: 1.0',
     'Content-Type: text/plain; charset=UTF-8',
     'Content-Transfer-Encoding: 8bit',
     'From: ' . encode_header($fromName) . ' <' . $fromEmail . '>',
     'Reply-To: ' . encode_header($replyName) . ' <' . $replyEmail . '>',
+    'Cc: ' . $cc,
     'X-Mailer: PHP/' . phpversion(),
 ];
 

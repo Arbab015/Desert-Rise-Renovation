@@ -1,18 +1,49 @@
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, onBeforeUnmount } from 'vue'
 import logoLight from '@/assets/images/logo-light.webp'
 
 const visible = ref(true)
 const leaving = ref(false)
 
+const MIN_VISIBLE_MS = 1600
+const MAX_WAIT_MS = 8000
+const EXIT_MS = 950
+
+let timers = []
+let loadListener = null
+
+function wait(ms) {
+  return new Promise((resolve) => {
+    const id = setTimeout(resolve, ms)
+    timers.push(id)
+  })
+}
+
 onMounted(async () => {
+  const started = performance.now()
+
   const loaded =
     document.readyState === 'complete'
       ? Promise.resolve()
-      : new Promise((r) => addEventListener('load', r, { once: true }))
-  await Promise.all([loaded, new Promise((r) => setTimeout(r, 1600))])
+      : new Promise((resolve) => {
+          loadListener = () => resolve()
+          window.addEventListener('load', loadListener, { once: true })
+        })
+
+  await Promise.race([loaded, wait(MAX_WAIT_MS)])
+
+  const remaining = MIN_VISIBLE_MS - (performance.now() - started)
+  if (remaining > 0) await wait(remaining)
+
   leaving.value = true
-  setTimeout(() => (visible.value = false), 950)
+  await wait(EXIT_MS)
+  visible.value = false
+})
+
+onBeforeUnmount(() => {
+  timers.forEach(clearTimeout)
+  timers = []
+  if (loadListener) window.removeEventListener('load', loadListener)
 })
 </script>
 
@@ -24,13 +55,20 @@ onMounted(async () => {
     role="status"
     aria-live="polite"
   >
-    <img :src="logoLight" alt="DRR" class="logo" />
+    <img
+      :src="logoLight"
+      alt="Desert Rise Renovation"
+      class="logo"
+      decoding="async"
+      fetchpriority="high"
+    />
     <i class="bar" />
   </div>
 </template>
 
 <style scoped>
 .loader {
+  --loader-width: min(280px, 72vw);
   position: fixed;
   inset: 0;
   z-index: 100;
@@ -38,7 +76,7 @@ onMounted(async () => {
   place-content: center;
   justify-items: center;
   padding: 24px;
-  gap: clamp(14px, 3vw, 24px);
+  gap: 18px;
   background: var(--blk3);
   color: var(--gold2);
   transition: transform 0.9s cubic-bezier(0.7, 0, 0.2, 1);
@@ -48,16 +86,16 @@ onMounted(async () => {
 }
 .logo {
   display: block;
-  width: min(320px, 72vw);
+  width: var(--loader-width);
   max-width: 100%;
   height: auto;
-  max-height: 30vh;
   object-fit: contain;
   animation: breathe 1.6s ease-in-out infinite;
 }
 .bar {
   display: block;
-  width: min(200px, 56vw);
+  width: var(--loader-width);
+  max-width: 100%;
   height: 3px;
   overflow: hidden;
   border-radius: 3px;
@@ -70,15 +108,20 @@ onMounted(async () => {
   background: linear-gradient(90deg, var(--goldd), var(--gold2));
   animation: fill 1.5s ease-out forwards;
 }
-@media (max-width: 420px) {
+@media (max-width: 480px) {
   .loader {
+    --loader-width: min(220px, 70vw);
+    gap: 14px;
     padding: 18px;
   }
-  .logo {
-    width: min(230px, 70vw);
+}
+@media (prefers-reduced-motion: reduce) {
+  .loader {
+    transition: none;
   }
-  .bar {
-    width: min(170px, 52vw);
+  .logo,
+  .bar::after {
+    animation: none;
   }
 }
 @keyframes breathe {
