@@ -78,7 +78,7 @@ defineProps({
     linear-gradient(90deg, rgb(7 11 22 / 0.85) 0%, transparent 70%);
 }
 
-/* Media hero — used on the Team page (identical in light & dark) */
+/* Media hero — used on the team page (identical in light & dark) */
 .is-service {
   background:
     radial-gradient(ellipse 70% 95% at 16% -8%, rgb(217 176 74 / 0.34), transparent 58%),

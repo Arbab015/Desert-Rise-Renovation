@@ -2,8 +2,8 @@ export const PHONE_MOBILE = '+971543522444'
 export const PHONE_MOBILE_LABEL = '+971 54 352 2444'
 export const PHONE_OFFICE = '+97143436544'
 export const PHONE_OFFICE_LABEL = '+971 4 343 6544'
-// export const WHATSAPP_NUMBER = '971543522444'
-export const WHATSAPP_NUMBER = '+971 50 543 8851'
+// wa.me requires digits only (no +, spaces, or dashes)
+export const WHATSAPP_NUMBER = '971505438851'
 export const EMAIL = 'mantech444@gmail.com'
 export const FACEBOOK_URL = 'https://www.facebook.com/profile.php?id=61597740830653'
 export const INSTAGRAM_URL = 'https://www.instagram.com/desertriserenovation/'
@@ -29,5 +29,7 @@ export const HERO_AUDIO = '/audio/hero.m4a'
 /** Browsers block sound until the visitor clicks or taps once: unmute on that first interaction. */
 export const HERO_AUDIO_ON_FIRST_TOUCH = true
 
-export const whatsappLink = (text = '') =>
-  `https://wa.me/${WHATSAPP_NUMBER}${text ? `?text=${encodeURIComponent(text)}` : ''}`
+export const whatsappLink = (text = '') => {
+  const number = String(WHATSAPP_NUMBER).replace(/\D/g, '')
+  return `https://wa.me/${number}${text ? `?text=${encodeURIComponent(text)}` : ''}`
+}
