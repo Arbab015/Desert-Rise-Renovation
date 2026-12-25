@@ -401,7 +401,7 @@ onBeforeUnmount(() => {
   color: #1b1405;
   background-image: linear-gradient(135deg, var(--goldd), var(--gold) 45%, var(--gold2));
   background-size: 200% 100%;
-  font-size: 17px;
+  font-size: 14px;
   font-weight: 600;
   box-shadow: 0 12px 24px -10px rgba(184, 146, 58, 0.7);
   transition:
@@ -432,7 +432,7 @@ onBeforeUnmount(() => {
   padding: 15px 26px;
   border: 1.5px solid var(--ink);
   color: var(--ink);
-  font-size: 17px;
+  font-size: 14px;
   font-weight: 600;
   transition:
     transform 0.28s ease,

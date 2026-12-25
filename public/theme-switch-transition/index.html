@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Dark Mode Toggle Transition: the new theme spreads out from the toggle as a circle, a diagonal wipe or a soft fade. Uses document.startViewTransition with an overlay-copy fallback." />
+  <title>Dark Mode Toggle Transition — Desert Rise Renovation</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="effect.bundle.js" defer></script>
+</head>
+<body class="fx-page">
+  <main>
+    <!-- Dark Mode Toggle Transition by Goodhandover (https://goodhandover.co.uk/web-effects/theme-switch-transition/). MIT licence. -->
+    <header class="fx-page-head">
+      <div>
+        <p class="fx-kicker">Interface · CSS · JavaScript · View Transitions</p>
+        <h1>Dark mode toggle with a circular reveal</h1>
+        <p class="fx-page-intro">Instead of the page flashing from light to dark, the new theme grows out of the toggle you pressed and washes over the page.</p>
+      </div>
+      <div class="fx-badges" aria-label="Built with">
+        <span>CSS</span>
+        <span>JavaScript</span>
+        <span>View Transitions</span>
+        <span>MIT</span>
+      </div>
+    </header>
+
+    <article data-fx="theme-switch-transition" data-fx-defaults="{&quot;style&quot;: &quot;circle&quot;, &quot;duration&quot;: 1.1, &quot;blur&quot;: 8}">
+      <div class="fx-stage-bar">
+        <div class="fx-stage-label"><span class="fx-dot" data-fx-status aria-hidden="true"></span><span>Live demo</span></div>
+        <div class="fx-tools">
+          <span class="fx-hud"><canvas width="192" height="40" data-fx-meter aria-hidden="true"></canvas><span data-fx-fps>60 fps</span></span>
+          <button type="button" data-fx-pause aria-pressed="false">Pause motion</button>
+          <button type="button" data-fx-vt aria-pressed="false" data-fx-vt-supported="false">Full-page API</button>
+        </div>
+      </div>
+
+      <section class="fx-stage" role="region" aria-label="Live demo of Dark Mode Toggle Transition: the new theme grows out of the toggle as a circle, a diagonal wipe or a soft fade.">
+        <p class="fx-error" role="alert" hidden></p>
+        <div class="fx-ts-stage" data-fx-stage>
+          <div class="fx-ts-ui" data-layer="a">
+            <div class="fx-ts-head">
+              <div class="fx-ts-brand"><span class="fx-ts-mark" aria-hidden="true">◆</span><span>Desert Rise</span></div>
+              <button type="button" class="fx-ts-tg" role="switch" aria-checked="false" aria-label="Dark mode" data-fx-toggle>
+                <span aria-hidden="true">☀</span>
+              </button>
+            </div>
+            <div class="fx-ts-hero">
+              <small>Theme switcher</small>
+              <h2>Day into night.</h2>
+              <p>Press the toggle and the new theme spreads out from it across the page.</p>
+            </div>
+            <div class="fx-ts-cards">
+              <div><b>12h</b><span>Daylight</span></div>
+              <div><b>18°</b><span>Outside</span></div>
+              <div><b>3</b><span>Tasks left</span></div>
+            </div>
+            <p class="fx-ts-foot">View Transitions with an overlay-copy fallback.</p>
+          </div>
+          <div class="fx-ts-ui dark" data-layer="b" aria-hidden="true" inert>
+            <div class="fx-ts-head">
+              <div class="fx-ts-brand"><span class="fx-ts-mark" aria-hidden="true">◆</span><span>Desert Rise</span></div>
+              <button type="button" class="fx-ts-tg" role="switch" aria-checked="true" aria-label="Dark mode" data-fx-toggle tabindex="-1">
+                <span aria-hidden="true">☾</span>
+              </button>
+            </div>
+            <div class="fx-ts-hero">
+              <small>Theme switcher</small>
+              <h2>Day into night.</h2>
+              <p>Press the toggle and the new theme spreads out from it across the page.</p>
+            </div>
+            <div class="fx-ts-cards">
+              <div><b>12h</b><span>Daylight</span></div>
+              <div><b>18°</b><span>Outside</span></div>
+              <div><b>3</b><span>Tasks left</span></div>
+            </div>
+            <p class="fx-ts-foot">View Transitions with an overlay-copy fallback.</p>
+          </div>
+        </div>
+      </section>
+
+      <div class="fx-band">
+        <section class="fx-card">
+          <h2>Playground</h2>
+          <p class="fx-sub">Every control changes the live demo above.</p>
+          <div class="fx-ctl wide">
+            <label><span>Reveal</span></label>
+            <div class="fx-choices" role="group" aria-label="Reveal">
+              <button type="button" data-fx-choice="style" data-value="circle" aria-pressed="true">Circle</button>
+              <button type="button" data-fx-choice="style" data-value="wipe" aria-pressed="false">Diagonal wipe</button>
+              <button type="button" data-fx-choice="style" data-value="fade" aria-pressed="false">Fade</button>
+            </div>
+            <input type="hidden" id="fx-p-style" data-fx-param="style" data-fx-type="choice" value="circle" />
+          </div>
+          <label class="fx-ctl" for="fx-p-duration">
+            <span>Duration <output data-fx-out="duration">1.1 s</output></span>
+            <input type="range" id="fx-p-duration" data-fx-param="duration" data-fx-type="range" min="0.2" max="2" step="0.05" value="1.1" data-fx-unit=" s" />
+          </label>
+          <label class="fx-ctl" for="fx-p-blur">
+            <span>Edge softness <output data-fx-out="blur">8 px</output></span>
+            <input type="range" id="fx-p-blur" data-fx-param="blur" data-fx-type="range" min="0" max="40" step="1" value="8" data-fx-unit=" px" />
+          </label>
+          <div class="fx-row">
+            <button type="button" data-fx-random>Randomise</button>
+            <button type="button" data-fx-reset>Reset</button>
+            <button type="button" data-fx-reduced-motion aria-pressed="false">Reduced motion</button>
+            <button type="button" data-fx-copy-custom>Copy current settings</button>
+          </div>
+          <p class="fx-tech" data-fx-copy-status role="status">Built with CSS · JavaScript · View Transitions. MIT licensed.</p>
+        </section>
+
+        <section class="fx-card">
+          <h2>Variations</h2>
+          <p class="fx-sub">The same effect in different art directions.</p>
+          <div class="fx-vars">
+            <button type="button" data-fx-variation="{&quot;style&quot;: &quot;circle&quot;, &quot;duration&quot;: 0.7, &quot;blur&quot;: 0}" aria-pressed="false">Circle<small>Grows out of the toggle.</small></button>
+            <button type="button" data-fx-variation="{&quot;style&quot;: &quot;wipe&quot;, &quot;duration&quot;: 0.6, &quot;blur&quot;: 0}" aria-pressed="false">Wipe<small>A diagonal sweep.</small></button>
+            <button type="button" data-fx-variation="{&quot;style&quot;: &quot;circle&quot;, &quot;duration&quot;: 1.4, &quot;blur&quot;: 30}" aria-pressed="false">Soft<small>Slow circle with a feathered edge.</small></button>
+          </div>
+        </section>
+
+        <section class="fx-card">
+          <h2>Limits</h2>
+          <p class="fx-sub">Where it stops working. Push the sliders to see.</p>
+          <ul class="fx-limits">
+            <li>The real API, document.startViewTransition, snapshots the whole page; this demo animates a stage-sized overlay so it works inside the page.</li>
+            <li>Durations over 1 s feel slow when people toggle back and forth.</li>
+            <li>Feathered edges cost a blur filter; keep softness low on low-end phones.</li>
+          </ul>
+        </section>
+      </div>
+
+      <div class="fx-docs">
+        <section class="fx-card">
+          <h2>How it works</h2>
+          <p class="fx-sub">Two copies of the same interface, light and dark, stacked in the stage.</p>
+          <p class="fx-sub">The incoming copy is clipped with <code>clip-path: circle(r at x y)</code> centred on the toggle, and <code>r</code> grows to <code>Math.hypot</code> of the distance to the farthest corner so the circle exactly covers the stage. On a full page, the same clip animates <code>::view-transition-new(root)</code> inside <code>document.startViewTransition()</code>, falling back to a clipped overlay copy when the API is missing.</p>
+          <pre class="fx-code"><code>:root {
+  --fx-style: circle;
+  --fx-duration: 1.1s;
+  --fx-blur: 8px;
+}
+
+create(stage, {
+  "style": "circle",
+  "duration": 1.1,
+  "blur": 8
+});</code></pre>
+        </section>
+        <section class="fx-card">
+          <h2>Accessibility and performance</h2>
+          <p class="fx-sub">Built for real keyboards, screen readers and slower devices.</p>
+          <ul class="fx-limits">
+            <li>The toggle is a switch with <code>aria-checked</code>; every control has visible keyboard focus.</li>
+            <li>With <code>prefers-reduced-motion: reduce</code>, motion starts paused and a "Play motion" button is shown; switching themes is instant.</li>
+            <li>Rendering pauses while the effect is off screen or the tab is hidden; canvas devicePixelRatio is capped at 1.75.</li>
+            <li>On low-end phones, edge softness is capped to keep the feathered mask cheap.</li>
+          </ul>
+        </section>
+      </div>
+    </article>
+
+    <p class="fx-page-foot">Reference implementation (MIT): goodhandover.co.uk/web-effects/theme-switch-transition/ · Adapted for Desert Rise Renovation.</p>
+  </main>
+</body>
+</html>

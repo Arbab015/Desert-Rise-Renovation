@@ -18,6 +18,6 @@ import { services } from '@/data/services'
 
 <style scoped>
 :global([data-theme='dark'] .marquee) {
-  border-block-width: 0.5px;
+  border-block-width: 0.1px;
 }
 </style>

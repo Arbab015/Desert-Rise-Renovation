@@ -3,6 +3,7 @@ import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { RouterLink } from 'vue-router'
 import AppIcon from '@/components/ui/AppIcon.vue'
 import StatCounter from '@/components/ui/StatCounter.vue'
+import CircleLoader from '@/components/ui/CircleLoader.vue'
 import teamWork from '@/assets/images/desert-rise-renovation-team-at-work.webp'
 import projectPhoto from '@/assets/images/living-room-renovation-dubai.webp'
 
@@ -194,7 +195,7 @@ onBeforeUnmount(() => {
               @waiting="videoLoading = true"
             />
             <div v-if="videoLoading" class="video-loader" role="status">
-              <span class="video-spinner" aria-hidden="true" />
+              <CircleLoader size="small" />
               <span>{{ $t('expect.loadingVideo') }}</span>
             </div>
           </div>
@@ -525,21 +526,8 @@ onBeforeUnmount(() => {
   border-radius: 999px;
   background: rgb(6 8 14 / 0.82);
   color: #fff;
-  font-size: 13px;
+  font-size: clamp(11px, 1.5vw, 13px);
   font-weight: 600;
-}
-.video-spinner {
-  width: 18px;
-  height: 18px;
-  border: 2px solid rgb(255 255 255 / 0.25);
-  border-top-color: var(--gold2);
-  border-radius: 50%;
-  animation: video-spin 0.8s linear infinite;
-}
-@keyframes video-spin {
-  to {
-    transform: rotate(360deg);
-  }
 }
 .video-lightbox-close {
   position: absolute;
@@ -615,8 +603,7 @@ onBeforeUnmount(() => {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .video-play::after,
-  .video-spinner {
+  .video-play::after {
     animation: none;
   }
   .video-fade-enter-active,

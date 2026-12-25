@@ -1,140 +1,217 @@
 <script setup>
-import { ref, onMounted, onBeforeUnmount } from 'vue'
-import logoLight from '@/assets/images/logo-light.webp'
+import { ref, watch, onMounted, onBeforeUnmount } from 'vue'
+import { useRouter, START_LOCATION } from 'vue-router'
+import { useTheme } from '@/composables/useTheme'
+
+const router = useRouter()
+const { theme } = useTheme()
+
+const MIN_INITIAL_MS = 900
+const MIN_ROUTE_MS = 400
+const MAX_WAIT_MS = 6000
 
 const visible = ref(true)
-const leaving = ref(false)
+const stageEl = ref(null)
+const logoEl = ref(null)
 
-const MIN_VISIBLE_MS = 1600
-const MAX_WAIT_MS = 8000
-const EXIT_MS = 950
+let timer = null
+let watchdog = null
+let observer = null
+let startedAt = 0
+let minVisible = MIN_INITIAL_MS
+let routePending = false
+const unregister = []
 
-let timers = []
-let loadListener = null
-
-function wait(ms) {
-  return new Promise((resolve) => {
-    const id = setTimeout(resolve, ms)
-    timers.push(id)
-  })
+function setLoading(state) {
+  document.documentElement.classList.toggle('is-loading', state)
 }
 
-onMounted(async () => {
-  const started = performance.now()
+function start(duration) {
+  clearTimeout(timer)
+  clearTimeout(watchdog)
+  minVisible = duration
+  startedAt = Date.now()
+  visible.value = true
+  setLoading(true)
+  watchdog = setTimeout(hide, MAX_WAIT_MS)
+}
 
-  const loaded =
-    document.readyState === 'complete'
-      ? Promise.resolve()
-      : new Promise((resolve) => {
-          loadListener = () => resolve()
-          window.addEventListener('load', loadListener, { once: true })
-        })
-
-  await Promise.race([loaded, wait(MAX_WAIT_MS)])
-
-  const remaining = MIN_VISIBLE_MS - (performance.now() - started)
-  if (remaining > 0) await wait(remaining)
-
-  leaving.value = true
-  await wait(EXIT_MS)
+function hide() {
+  clearTimeout(timer)
+  clearTimeout(watchdog)
   visible.value = false
+  setLoading(false)
+}
+
+function finish() {
+  if (!visible.value) return
+  clearTimeout(timer)
+  timer = setTimeout(hide, Math.max(0, minVisible - (Date.now() - startedAt)))
+}
+
+function fitLogo() {
+  const stage = stageEl.value
+  const logo = logoEl.value
+  if (!stage || !logo || !logo.offsetWidth || !logo.offsetHeight) return
+  const size = stage.clientWidth
+  const scale = Math.min(3, (size * 0.68) / logo.offsetWidth, (size * 0.56) / logo.offsetHeight)
+  logo.style.transform = `scale(${scale})`
+}
+
+watch(
+  stageEl,
+  (element) => {
+    observer?.disconnect()
+    if (element) {
+      observer = new ResizeObserver(fitLogo)
+      observer.observe(element)
+    }
+  },
+  { flush: 'post' },
+)
+
+unregister.push(
+  router.beforeEach((to, from) => {
+    if (from === START_LOCATION || to.path === from.path) return true
+    routePending = true
+    start(MIN_ROUTE_MS)
+    return new Promise((resolve) => setTimeout(() => resolve(true), 220))
+  }),
+  router.afterEach(() => {
+    if (routePending) {
+      routePending = false
+      finish()
+    }
+  }),
+  router.onError(hide),
+)
+
+onMounted(async () => {
+  start(MIN_INITIAL_MS)
+  const loaded = () =>
+    new Promise((resolve) => {
+      if (document.readyState === 'complete') resolve()
+      else window.addEventListener('load', resolve, { once: true })
+    })
+  try {
+    await Promise.all([router.isReady(), loaded(), document.fonts?.ready])
+  } finally {
+    finish()
+  }
 })
 
 onBeforeUnmount(() => {
-  timers.forEach(clearTimeout)
-  timers = []
-  if (loadListener) window.removeEventListener('load', loadListener)
+  clearTimeout(timer)
+  clearTimeout(watchdog)
+  observer?.disconnect()
+  unregister.forEach((stop) => stop())
+  setLoading(false)
 })
 </script>
 
 <template>
-  <div
-    v-if="visible"
-    class="loader"
-    :class="{ 'is-leaving': leaving }"
-    role="status"
-    aria-live="polite"
-  >
-    <img
-      :src="logoLight"
-      alt="Desert Rise Renovation"
-      class="logo"
-      decoding="async"
-      fetchpriority="high"
-    />
-    <i class="bar" />
-  </div>
+  <Transition name="pl">
+    <div
+      v-if="visible"
+      class="pl"
+      :class="{ 'is-dark': theme === 'dark' }"
+      role="status"
+      aria-label="Loading"
+    >
+      <div ref="stageEl" class="pl-stage">
+        <svg class="pl-ring" viewBox="0 0 100 100" aria-hidden="true">
+          <circle class="pl-track" cx="50" cy="50" r="48" />
+          <circle class="pl-arc" cx="50" cy="50" r="48" pathLength="100" />
+        </svg>
+        <div ref="logoEl" class="pl-logo">
+          <img src="/favicon.png" alt="Desert Rise Renovation" decoding="async" fetchpriority="high" />
+        </div>
+      </div>
+    </div>
+  </Transition>
 </template>
 
 <style scoped>
-.loader {
-  --loader-width: min(280px, 72vw);
+.pl {
   position: fixed;
   inset: 0;
-  z-index: 100;
-  display: grid;
-  place-content: center;
-  justify-items: center;
-  padding: 24px;
-  gap: 18px;
-  background: var(--blk3);
-  color: var(--gold2);
-  transition: transform 0.9s cubic-bezier(0.7, 0, 0.2, 1);
+  z-index: 99999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #fff;
+  color: #111827;
 }
-.loader.is-leaving {
-  transform: translateY(-100%);
+.pl.is-dark {
+  background: #0e1217;
+  color: #fff;
 }
-.logo {
+.pl-stage {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 150px;
+  aspect-ratio: 1;
+}
+.pl-ring {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke-width: 2;
+  animation: pl-spin 1s linear infinite;
+}
+.pl-track {
+  stroke: #80808026;
+}
+.pl-arc {
+  stroke: var(--gold);
+  stroke-linecap: round;
+  stroke-dasharray: 25 75;
+}
+.pl-logo {
+  flex: none;
+  display: flex;
+  width: max-content;
+  transform-origin: center;
+}
+.pl-logo img {
   display: block;
-  width: var(--loader-width);
-  max-width: 100%;
+  width: 120px;
   height: auto;
   object-fit: contain;
-  animation: breathe 1.6s ease-in-out infinite;
 }
-.bar {
-  display: block;
-  width: var(--loader-width);
-  max-width: 100%;
-  height: 3px;
+.pl-enter-active {
+  transition: opacity 0.2s ease;
+}
+.pl-leave-active {
+  transition: opacity 0.4s ease;
+}
+.pl-enter-from,
+.pl-leave-to {
+  opacity: 0;
+}
+@keyframes pl-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+:global(html.is-loading) {
   overflow: hidden;
-  border-radius: 3px;
-  background: rgb(255 255 255 / 0.12);
 }
-.bar::after {
-  content: '';
-  display: block;
-  height: 100%;
-  background: linear-gradient(90deg, var(--goldd), var(--gold2));
-  animation: fill 1.5s ease-out forwards;
+:global(html.is-loading .enter) {
+  animation-play-state: paused !important;
 }
 @media (max-width: 480px) {
-  .loader {
-    --loader-width: min(220px, 70vw);
-    gap: 14px;
-    padding: 18px;
+  .pl-stage {
+    width: 124px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .loader {
-    transition: none;
-  }
-  .logo,
-  .bar::after {
-    animation: none;
-  }
-}
-@keyframes breathe {
-  50% {
-    transform: scale(1.05);
-  }
-}
-@keyframes fill {
-  from {
-    width: 0;
-  }
-  to {
-    width: 100%;
+  .pl-ring {
+    animation-duration: 3s;
   }
 }
 </style>
