@@ -67,16 +67,25 @@ if ($website !== '' || is_array($websiteValue)) {
     respond(true);
 }
 
+$isReview = strtolower($type) === 'review';
 $phoneDigits = preg_replace('/\D/', '', $phone) ?? '';
 $hasValidEmail = $email !== '' && filter_var($email, FILTER_VALIDATE_EMAIL) !== false;
+$content = $body !== '' ? $body : $message;
 
-if (
-    strlen($name) < 2
-    || strlen($phoneDigits) < 7
-    || $message === ''
-    || ($email !== '' && !$hasValidEmail)
-) {
+if (strlen($name) < 2 || $content === '') {
     respond(false, 422, 'Invalid form data');
+}
+
+if ($isReview) {
+    // Reviews require a valid visitor email and have no phone field.
+    if (!$hasValidEmail) {
+        respond(false, 422, 'Invalid form data');
+    }
+} else {
+    // Contact / info enquiries require a phone number; email is optional.
+    if (strlen($phoneDigits) < 7 || ($email !== '' && !$hasValidEmail)) {
+        respond(false, 422, 'Invalid form data');
+    }
 }
 
 $recipients = [
