@@ -33,7 +33,7 @@ const root = ref(null)
 const activeSlideIndex = ref(0)
 const paused = ref(useLightHero)
 const muted = ref(false)
-const inView = ref(true)
+const inView = ref(false)
 const segmentEls = ref([])
 const slideVideoEls = ref([])
 const audioEl = ref(null)
@@ -239,10 +239,7 @@ onMounted(() => {
       if (!document.hidden) activeVanIndex.value = (activeVanIndex.value + 1) % vanThumbnails.length
     }, VAN_MS)
   }
-  if (HERO_AUDIO) {
-    bindUnlock()
-    nextTick(startInitialAudio)
-  }
+  if (HERO_AUDIO) bindUnlock()
 })
 onBeforeUnmount(() => {
   clearTimeout(slideTimer)

@@ -31,6 +31,8 @@ const navLinks = [
 ]
 const popular = services.filter((s) => popularIds.includes(s.id))
 const desktopServices = services.slice(0, 10)
+const tabletServicesA = services.slice(0, 6)
+const tabletServicesB = services.slice(6, 12)
 </script>
 
 <template>
@@ -50,7 +52,7 @@ const desktopServices = services.slice(0, 10)
             />
           </RouterLink>
           <p class="mt-5 max-w-[34ch] leading-7">{{ $t('footer.description') }}</p>
-          <div class="mt-6 flex flex-wrap gap-2.5">
+          <div class="footer-lang mt-6 flex flex-wrap gap-2.5">
             <button
               type="button"
               v-for="l in [
@@ -125,6 +127,21 @@ const desktopServices = services.slice(0, 10)
         </ul>
         <ul class="foot-list services-list services-list-mobile">
           <li v-for="s in popular" :key="`m-${s.id}`">
+            <AppIcon name="chevronRight" :size="12" class="foot-arrow" />
+            <RouterLink :to="`/services/${s.id}`">{{ $t(`services.items.${s.id}.name`) }}</RouterLink>
+          </li>
+        </ul>
+        <ul class="foot-list services-list services-list-tablet">
+          <li v-for="s in tabletServicesA" :key="`t-${s.id}`">
+            <AppIcon name="chevronRight" :size="12" class="foot-arrow" />
+            <RouterLink :to="`/services/${s.id}`">{{ $t(`services.items.${s.id}.name`) }}</RouterLink>
+          </li>
+        </ul>
+      </div>
+      <div v-reveal="180" class="footer-services-more">
+        <h4 class="foot-h">{{ $t('footer.services') }}</h4>
+        <ul class="foot-list">
+          <li v-for="s in tabletServicesB" :key="`tm-${s.id}`">
             <AppIcon name="chevronRight" :size="12" class="foot-arrow" />
             <RouterLink :to="`/services/${s.id}`">{{ $t(`services.items.${s.id}.name`) }}</RouterLink>
           </li>
@@ -287,7 +304,9 @@ const desktopServices = services.slice(0, 10)
   flex: none;
   color: var(--gold2);
 }
-.services-list-mobile {
+.services-list-mobile,
+.services-list-tablet,
+.footer-services-more {
   display: none;
 }
 @media (max-width: 767px) {
@@ -417,7 +436,7 @@ const desktopServices = services.slice(0, 10)
   display: flex;
   align-items: center;
   gap: 9px;
-  padding: 9px 11px;
+  padding: 12px 11px;
   background: rgb(255 255 255 / 0.05);
   border-bottom: 1px solid rgb(255 255 255 / 0.1);
 }
@@ -586,6 +605,268 @@ const desktopServices = services.slice(0, 10)
     height: 2px;
     border-radius: 999px;
     background: linear-gradient(90deg, var(--gold), var(--gold-light));
+  }
+}
+
+/* ===== Tablet + large screen ===== */
+@media (min-width: 768px) {
+  .footer-contact-col,
+  .footer-location {
+    display: contents;
+  }
+  .footer-location > .location-list,
+  .footer-location > .footer-map {
+    align-self: start;
+  }
+}
+
+/* Large screen: map Navigation + Popular ke neeche */
+@media (min-width: 1024px) {
+  .footer-grid {
+    grid-template-rows: auto 1fr;
+    row-gap: 20px;
+  }
+  .footer-brand-col {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+  }
+  .footer-nav {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .footer-popular {
+    grid-column: 3;
+    grid-row: 1;
+  }
+  .footer-services {
+    grid-column: 4;
+    grid-row: 1 / span 2;
+  }
+  .footer-contact {
+    grid-column: 5;
+    grid-row: 1;
+  }
+  .location-list {
+    grid-column: 5;
+    grid-row: 2;
+  }
+  .footer-map {
+    grid-column: 2 / span 2;
+    grid-row: 2;
+    margin-top: 12px;
+  }
+  .footer-map-canvas {
+    height: 190px;
+  }
+}
+
+/* Tablet */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .footer-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: 2rem;
+    row-gap: 0;
+  }
+  .footer-brand-col,
+  .footer-brand {
+    display: contents;
+  }
+  .footer-logo-link {
+    grid-column: 1 / span 2;
+    grid-row: 1;
+    justify-self: start;
+    align-self: center;
+  }
+  .footer-brand > p {
+    grid-column: 1 / span 2;
+    grid-row: 2;
+    align-self: start;
+    max-width: 44ch;
+    margin-top: 16px;
+  }
+  .footer-lang {
+    grid-column: 3;
+    grid-row: 1;
+    align-self: center;
+    margin-top: 0;
+  }
+  .footer-follow {
+    grid-column: 3;
+    grid-row: 2;
+    align-self: start;
+  }
+  .follow-label {
+    margin-top: 16px;
+  }
+  .footer-nav,
+  .footer-popular,
+  .footer-contact {
+    grid-row: 3;
+    margin-top: 40px;
+  }
+  .footer-nav {
+    grid-column: 1;
+  }
+  .footer-popular {
+    grid-column: 2;
+  }
+  .footer-contact {
+    grid-column: 3;
+  }
+  .footer-services {
+    grid-column: 1;
+    grid-row: 4;
+    margin-top: 36px;
+  }
+  .footer-services-more {
+    display: block;
+    grid-column: 2;
+    grid-row: 4;
+    margin-top: 36px;
+  }
+  .location-list {
+    grid-column: 3;
+    grid-row: 4;
+    margin-top: 20px;
+  }
+  .services-list-all,
+  .services-list-mobile {
+    display: none;
+  }
+  .services-list-tablet {
+    display: grid;
+  }
+  .footer-map {
+    grid-column: 1 / -1;
+    grid-row: 5;
+    margin-top: 36px;
+  }
+  .footer-map-canvas {
+    height: 220px;
+  }
+}
+
+/* ===== Map fit + side spacing ===== */
+
+/* Tablet + large: iframe hamesha poore box ko bhare */
+@media (min-width: 768px) {
+  .footer-map-canvas iframe {
+    position: absolute;
+    inset: 0;
+    width: 100% !important;
+    height: 100% !important;
+    max-width: none;
+  }
+}
+
+/* Tablet aur chhoti large screen: dono taraf barabar space */
+@media (min-width: 768px) and (max-width: 1399px) {
+  .footer-grid,
+  .footer-bottom {
+    padding-inline-start: 2.5rem;
+  }
+  .footer-grid {
+    padding-inline-end: 2.5rem;
+  }
+}
+
+/* Large screen: map ka bottom baqi columns ke barabar */
+@media (min-width: 1024px) {
+  .footer-location > .footer-map {
+    display: flex;
+    flex-direction: column;
+    align-self: stretch;
+  }
+  .footer-map-canvas {
+    flex: 1;
+    height: auto;
+    min-height: 90px;
+  }
+}
+
+/* ===== Large screen: chhota header, bara map ===== */
+@media (min-width: 1024px) {
+  .footer-map-head {
+    gap: 7px;
+    padding: 9px 9px;
+  }
+  .footer-map-pin {
+    width: 22px;
+    height: 22px;
+    border-radius: 6px;
+  }
+  .footer-map-title strong {
+    font-size: 11px;
+  }
+  .footer-map-title span {
+    font-size: 9.5px;
+  }
+  .footer-map-badge {
+    padding: 2px 7px;
+  }
+  .footer-map-canvas {
+    min-height: 150px;
+  }
+}
+
+/* ===== Map: har screen par box ko poora bhare ===== */
+.footer-map-canvas iframe {
+  position: absolute;
+  inset: 0;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: none;
+}
+
+/* ===== Copyright section ===== */
+.footer-bottom {
+  font-size: 13px;
+  line-height: 1.6;
+}
+.footer-legal {
+  justify-content: center;
+}
+.footer-linkedin {
+  white-space: nowrap;
+}
+.footer-linkedin :deep(svg) {
+  flex: none;
+}
+
+/* Mobile aur tablet: sab center mein, ek ke neeche ek */
+@media (max-width: 1023px) {
+  .footer-bottom {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    padding-inline: 1.25rem;
+    padding-block: 18px 28px; /* floating buttons ke liye jagah */
+    text-align: center;
+  }
+  .footer-copy {
+    max-width: 100%;
+    text-wrap: balance;
+  }
+  .footer-legal {
+    gap: 4px 16px;
+  }
+}
+@media (max-width: 767px) {
+  .footer-bottom {
+    font-size: 12px;
+    gap: 8px;
+  }
+}
+
+/* ===== Large screen: kam top padding, chhota logo ===== */
+@media (min-width: 1024px) {
+  .footer-grid {
+    padding-top: 2.5rem;
+  }
+  .footer-logo {
+    width: min(200px, 100%);
+    max-height: 56px;
   }
 }
 </style>
